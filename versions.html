@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta http-equiv="refresh" content="1800">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOM 版本摘要</title>
+<style>/* MOM 统一主题 — 白 + 橙 */
+:root { --bg: #fafafa; --card: #ffffff; --bd: #e5e5e5; --bd-strong: #d4d4d4; --txt: #1a1a1a; --dim: #8a8a8a; --accent: #f97316; --accent-dark: #ea580c; --accent-soft: #fff7ed; --accent-border: #fdba74; --up: #16a34a; --down: #dc2626; --hot-long: #d97706; --hot-short: #ea580c;
+} * { box-sizing: border-box; } body { background: var(--bg); color: var(--txt); font-family: -apple-system, 'SF Mono', 'PingFang SC', 'Microsoft YaHei', monospace; margin: 0; padding: 0; line-height: 1.5;
+} /* ── 顶部导航 ── */
+.nav { background: var(--card); border-bottom: 2px solid var(--accent); padding: 0 24px; display: flex; align-items: center; gap: 4px; position: sticky; top: 0; z-index: 10;
+}
+.nav .brand { font-size: 18px; font-weight: 700; color: var(--accent); margin-right: 20px; letter-spacing: 0.5px;
+}
+.nav a { color: var(--txt); text-decoration: none; padding: 14px 16px; font-size: 14px; border-bottom: 3px solid transparent;
+}
+.nav a:hover { color: var(--accent); background: var(--accent-soft); }
+.nav a.active { color: var(--accent-dark); border-bottom-color: var(--accent); font-weight: 600; } /* ── 内容区 ── */
+.wrap { max-width: 1500px; margin: 0 auto; padding: 24px; } h1 { font-size: 20px; color: var(--txt); margin: 0 0 4px; }
+h1 .accent { color: var(--accent); }
+.sub { color: var(--dim); font-size: 13px; margin-bottom: 20px; }
+h2 { font-size: 15px; color: var(--dim); margin: 26px 0 10px; border-bottom: 1px solid var(--bd); padding-bottom: 6px; }
+h2 .accent { color: var(--accent); } /* ── 卡片 ── */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 16px 0; }
+.card { background: var(--card); border: 1px solid var(--bd); border-radius: 8px; padding: 14px 16px; }
+.card .label { color: var(--dim); font-size: 12px; }
+.card .value { font-size: 22px; font-weight: 700; margin-top: 3px; }
+.card .value .unit { font-size: 12px; font-weight: 400; color: var(--dim); } /* ── 表格 ── */
+table { width: 100%; border-collapse: collapse; margin: 10px 0; background: var(--card); border: 1px solid var(--bd); border-radius: 8px; overflow: hidden; }
+th { background: var(--accent-soft); color: var(--accent-dark); text-align: left; padding: 8px 10px; font-size: 11px; font-weight: 600; border-bottom: 1px solid var(--accent-border); white-space: nowrap;
+}
+td { padding: 7px 10px; border-bottom: 1px solid #f0f0f0; font-size: 13px; white-space: nowrap; }
+tr:hover td { background: var(--accent-soft); }
+tr:last-child td { border-bottom: none; } /* ── 标签 / 徽章 ── */
+.tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 500; margin-right: 3px;
+}
+.tag.hl { background: #eef4ff; color: #2563eb; }
+.tag.binance { background: #fef9ec; color: #b45309; }
+.tag.stock { background: #f3e8ff; color: #7c3aed; }
+.tag.pool { background: var(--accent-soft); color: var(--accent-dark); border: 1px solid var(--accent-border); } /* ── 数值着色 ── */
+.pos { color: var(--up); }
+.neg { color: var(--down); }
+.dim { color: var(--dim); }
+.up { color: var(--up); }
+.down { color: var(--down); }
+.rsi-oversold { color: var(--up); font-weight: 700; }
+.rsi-overbought { color: var(--down); font-weight: 700; }
+.diff-hot-long { color: var(--hot-long); font-weight: 700; }
+.diff-hot-short { color: var(--hot-short); font-weight: 700; }
+.prev { color: var(--dim); font-size: 11px; } /* ── 模式横幅 ── */
+.badge { display: inline-block; padding: 4px 14px; border-radius: 14px; font-size: 13px; font-weight: 600; margin: 6px 6px 0 0;
+}
+.badge.ok { background: #ecfdf5; color: #047857; }
+.badge.caution { background: #fef3c7; color: #b45309; }
+.badge.hold { background: #eef4ff; color: #2563eb; }
+.badge.locked { background: #fef2f2; color: #b91c1c; } .footer { color: var(--dim); font-size: 11px; margin-top: 30px; text-align: center; } /* ── 策略子页专用 ── */
+.rules { background: var(--card); border: 1px solid var(--bd); border-radius: 8px; padding: 14px 16px; font-size: 13px; line-height: 1.8; }
+.hotlong { color: #d97706; font-weight: 700; } /* 起势/热多（琥珀） */
+.hotshort { color: #ea580c; font-weight: 700; } /* 反转/热空（深橙） */
+.blue { color: #2563eb; }
+.mono { font-family: 'SF Mono', monospace; }
+tr.hot2 { background: #fff7ed; } /* D池 2h涨跌≥2% 高亮 */
+tr.sus { background: #fef2f2; } /* D池 疑似对倒 高亮 */ ul li { margin: 3px 0; }
+</style></head>
+<body>
+<div class="nav"> <span class="brand">MOM</span> <a href="index.html">总览</a> <a href="market.html">行情</a> <a href="strategy_adx_trend.html">趋势版 diff</a> <a href="strategy_trend_reversion.html">捕鱼版</a> <a href="strategy_hl_mr.html">HL </a> <a href="strategy_binance_mr.html">币安 MR</a> <a href="strategy_stock_mr.html">股票 MR</a> <a href="strategy_dawang.html">大网</a> <a href="alerts.html">告警</a> <a href="review.html">复盘</a> <a href="versions.html" class="active">版本</a>
+</div>
+<div class="wrap">
+<h1><span class="accent">📜 版本摘要</span></h1>
+<p class="sub">更新: 2026-12-31 13:46 SGT | 版本 changelog 从各 trader.py 头部提取</p>
+<div style="max-width:900px"><details style="border:1px solid var(--bd);border-radius:8px;padding:12px 16px;margin:10px 0;background:var(--card)"><summary style="cursor:pointer;font-weight:600">HL <span class="dim" style="font-weight:400">（180 笔开仓 / 49 币）</span></summary><ul style="margin:8px 0 0 18px;padding:0"><li style="font-size:12px;color:var(--dim)">2026-11-18 全新重写</li><li style="font-size:12px;color:var(--dim)">2026-11-20 v6.2 替换 · v6.3 · v6.4 谨慎改为空仓</li><li style="font-size:12px;color:var(--dim)">2026-11-26 v6.5 RSI_TURN≥2(过滤噪音) · 谨慎逆势优先平</li><li style="font-size:12px;color:var(--dim)">2026-11-27 v6.6 谨慎改为"平逆势留顺势停开仓"(取消缩至1仓)</li><li style="font-size:12px;color:var(--dim)">2026-11-27 v6.7 谨慎逆势判定修盲区(不在极值池也拉RSI) · TP2后RSI拐点退出(RSI_REVERSAL=3)</li><li style="font-size:12px;color:var(--dim)">2026-11-28 v6.8 谨慎平仓双重判断(个股RSI逆势或大盘逆势任一即平)</li><li style="font-size:12px;color:var(--dim)">2026-11-30 v7.0 带拐点(TP1/TP2需才平, 一路顺势TP1 ·TP2一起平2/3) · 20x · 20x不挂 · E池(事件驱动观察池)</li><li style="font-size:12px;color:var(--dim)">2026-12-01 v7.1 新仓改为只开顺势仓(与币安v1.8同步)</li><li style="font-size:12px;color:var(--dim)">2026-12-03 v7.2 资金费率过滤(方向不利且</li><li style="font-size:12px;color:var(--dim)">funding</li><li style="font-size:12px;color:var(--dim)">>0.05%/hr挡开仓, 防MEME空单被负费率收割)</li><li style="font-size:12px;color:var(--dim)">2026-12-03 v7.3 严进宽出(>5进&lt;8退) ·方向改看信号池(边际)而非极值池存量</li><li style="font-size:12px;color:var(--dim)">2026-12-07 v8.0 回退v6.8防守骨架(10x ·8%全挂 ·5进5出谨慎) · 改跨档补平(45/55/65 ·55/45/35, 无硬顶) · 谨慎触发后3h锁(方案B,每次进谨慎重置) · 保留资金费率过滤 ·信号池边际方向</li><li style="font-size:12px;color:var(--dim)">2026-12-08 v8.1 开仓 ·平仓改挂单(maker)贴盘口省taker手续费(做多挂买一/做空挂卖一; /时间/谨慎/替换仍市价)</li><li style="font-size:12px;color:var(--dim)">2026-12-18 谨慎3h锁从"进入起"改"退出起"(方案C): 退出谨慎后3h内不开新仓, 防刚退出就抄底(昨日教训)</li></ul></details><details style="border:1px solid var(--bd);border-radius:8px;padding:12px 16px;margin:10px 0;background:var(--card)"><summary style="cursor:pointer;font-weight:600">趋势版 diff<span class="dim" style="font-weight:400">（36 笔开仓 / 23 币）</span></summary><ul style="margin:8px 0 0 18px;padding:0"></ul></details><details style="border:1px solid var(--bd);border-radius:8px;padding:12px 16px;margin:10px 0;background:var(--card)"><summary style="cursor:pointer;font-weight:600">捕鱼版<span class="dim" style="font-weight:400">（148 笔开仓 / 40 币）</span></summary><ul style="margin:8px 0 0 18px;padding:0"></ul></details><details style="border:1px solid var(--bd);border-radius:8px;padding:12px 16px;margin:10px 0;background:var(--card)"><summary style="cursor:pointer;font-weight:600">股票 MR<span class="dim" style="font-weight:400">（27 笔开仓 / 18 币）</span></summary><ul style="margin:8px 0 0 18px;padding:0"><li style="font-size:12px;color:var(--dim)">2026-12-18 全新重写: 逐行复制 HL MR 全部逻辑(开仓/关仓/风控/看板), 只改 50U/仓 · 最多3仓 · 标的池换 xyz 股票</li></ul></details><details style="border:1px solid var(--bd);border-radius:8px;padding:12px 16px;margin:10px 0;background:var(--card)"><summary style="cursor:pointer;font-weight:600">币安 MR<span class="dim" style="font-weight:400">（5 笔开仓 / 5 币）</span></summary><ul style="margin:8px 0 0 18px;padding:0"></ul></details><details style="border:1px solid var(--bd);border-radius:8px;padding:12px 16px;margin:10px 0;background:var(--card)"><summary style="cursor:pointer;font-weight:600">大网<span class="dim" style="font-weight:400">（19 笔开仓 / 11 币）</span></summary><ul style="margin:8px 0 0 18px;padding:0"></ul></details></div>
+<h2>版本交易数据存档 <span class="dim">（历史版本盈亏，新版本从零记录）</span></h2>
+<div style="max-width:1000px"><table><thead><tr><th>策略</th><th>版本</th><th>区间</th><th>笔数</th><th>总盈亏</th><th>胜率</th><th>盈亏比</th><th>存档时间</th></tr></thead><tbody><tr><td style="font-weight:600">币安 MR</td><td class="dim"></td><td class="dim">11-25 → 12-30</td><td>165 笔</td><td class="neg">-14591.51U</td><td class="dim">46%</td><td class="dim">盈亏比 0.78</td><td class="dim">2026-12-30 11:06</td></tr><tr><td style="font-weight:600">趋势版 diff</td><td class="dim">(diff)</td><td class="dim">12-23 → 12-29</td><td>94 笔</td><td class="pos">+41.84U</td><td class="dim">28%</td><td class="dim">盈亏比 6.52</td><td class="dim">2026-12-29 19:17</td></tr></tbody></table></div>
+<p class="footer">MOM 版本摘要 · 生成于 2026-12-31 13:46 SGT</p>
+</div>
+</body></html>
