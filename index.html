@@ -2,559 +2,257 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="refresh" content="1800">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HL Trading Dashboard — EMO Capital</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<style>
+<title>MOM · 行情看板</title>
+<style>/* MOM 统一主题 — 白 + 橙 */
 :root {
-  --bg:#0d1117;--card:#161b22;--card2:#1c2128;--border:#30363d;
-  --text:#e6edf3;--dim:#8b949e;--green:#3fb950;--red:#f85149;
-  --yellow:#d29922;--blue:#58a6ff;--purple:#bc8cff;--orange:#ffa657;
+  --bg: #fafafa;
+  --card: #ffffff;
+  --bd: #e5e5e5;
+  --bd-strong: #d4d4d4;
+  --txt: #1a1a1a;
+  --dim: #8a8a8a;
+  --accent: #f97316;
+  --accent-dark: #ea580c;
+  --accent-soft: #fff7ed;
+  --accent-border: #fdba74;
+  --up: #16a34a;
+  --down: #dc2626;
+  --hot-long: #d97706;
+  --hot-short: #ea580c;
 }
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:'SF Mono','Fira Code',monospace;font-size:13px;line-height:1.6}
-.header{background:linear-gradient(135deg,#0d1f0d,#0d1117);border-bottom:1px solid var(--border);padding:18px 24px;display:flex;justify-content:space-between;align-items:center}
-.header h1{font-size:18px;font-weight:700;color:var(--green)}
-.header .meta{color:var(--dim);font-size:11px;text-align:right;line-height:1.8}
-.container{max-width:1400px;margin:0 auto;padding:20px 24px}
-.section{margin-bottom:32px}
-.section-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid var(--border);display:flex;align-items:center;gap:8px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px}
-.card2{background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:14px}
-.balance{font-size:30px;font-weight:700;color:var(--green);margin:6px 0}
-.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
-.badge.long{background:rgba(63,185,80,.15);color:var(--green)}
-.badge.short{background:rgba(248,81,73,.15);color:var(--red)}
-.ver{display:inline-block;background:rgba(188,140,255,.15);color:var(--purple);padding:1px 8px;border-radius:3px;font-size:11px;margin-left:6px}
-.pnl+{color:var(--green);font-weight:600}
-.pnl-{color:var(--red);font-weight:600}
-table{width:100%;border-collapse:collapse}
-th{text-align:left;padding:7px 10px;font-size:10px;color:var(--dim);text-transform:uppercase;border-bottom:1px solid var(--border)}
-td{padding:7px 10px;border-bottom:1px solid rgba(48,54,61,.4);vertical-align:top}
-tr:hover td{background:rgba(255,255,255,.02)}
-.reason-trail{color:var(--green)}
-.reason-sl{color:var(--red)}
-.reason-tp{color:var(--blue)}
-.reason-time{color:var(--yellow)}
-.rule-block{background:var(--card2);border-left:3px solid var(--blue);border-radius:0 6px 6px 0;padding:12px 16px;margin-bottom:10px}
-.rule-block.green{border-left-color:var(--green)}
-.rule-block.red{border-left-color:var(--red)}
-.rule-block.yellow{border-left-color:var(--yellow)}
-.rule-block.purple{border-left-color:var(--purple)}
-.rule-block h4{font-size:12px;font-weight:700;margin-bottom:8px;color:var(--text)}
-.rule-block ul{list-style:none;padding:0}
-.rule-block li{padding:3px 0;color:var(--dim);font-size:12px}
-.rule-block li::before{content:"→ ";color:var(--blue)}
-.rule-block.green li::before{color:var(--green)}
-.rule-block.red li::before{color:var(--red)}
-.rule-block.yellow li::before{color:var(--yellow)}
-.rule-block.purple li::before{color:var(--purple)}
-code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:3px;font-size:11px}
-.stat-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(48,54,61,.3)}
-.stat-label{color:var(--dim)}
-.stat-val{font-weight:600}
-.note-box{background:rgba(88,166,255,.06);border:1px solid rgba(88,166,255,.2);border-radius:6px;padding:12px;margin:10px 0;font-size:12px;color:var(--dim)}
-.warn-box{background:rgba(248,81,73,.06);border:1px solid rgba(248,81,73,.2);border-radius:6px;padding:12px;margin:10px 0;font-size:12px}
-.ok-box{background:rgba(63,185,80,.06);border:1px solid rgba(63,185,80,.2);border-radius:6px;padding:12px;margin:10px 0;font-size:12px}
-.chart-wrap{position:relative;height:220px}
-.open-row{background:rgba(63,185,80,.04);border-left:3px solid var(--green)}
-.separator{height:1px;background:var(--border);margin:24px 0}
+
+* { box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--txt);
+  font-family: -apple-system, 'SF Mono', 'PingFang SC', 'Microsoft YaHei', monospace;
+  margin: 0;
+  padding: 0;
+  line-height: 1.5;
+}
+
+/* ── 顶部导航 ── */
+.nav {
+  background: var(--card);
+  border-bottom: 2px solid var(--accent);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.nav .brand {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-right: 20px;
+  letter-spacing: 0.5px;
+}
+.nav a {
+  color: var(--txt);
+  text-decoration: none;
+  padding: 14px 16px;
+  font-size: 14px;
+  border-bottom: 3px solid transparent;
+}
+.nav a:hover { color: var(--accent); background: var(--accent-soft); }
+.nav a.active { color: var(--accent-dark); border-bottom-color: var(--accent); font-weight: 600; }
+
+/* ── 内容区 ── */
+.wrap { max-width: 1500px; margin: 0 auto; padding: 24px; }
+
+h1 { font-size: 20px; color: var(--txt); margin: 0 0 4px; }
+h1 .accent { color: var(--accent); }
+.sub { color: var(--dim); font-size: 13px; margin-bottom: 20px; }
+h2 { font-size: 15px; color: var(--dim); margin: 26px 0 10px; border-bottom: 1px solid var(--bd); padding-bottom: 6px; }
+h2 .accent { color: var(--accent); }
+
+/* ── 卡片 ── */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 16px 0; }
+.card { background: var(--card); border: 1px solid var(--bd); border-radius: 8px; padding: 14px 16px; }
+.card .label { color: var(--dim); font-size: 12px; }
+.card .value { font-size: 22px; font-weight: 700; margin-top: 3px; }
+.card .value .unit { font-size: 12px; font-weight: 400; color: var(--dim); }
+
+/* ── 表格 ── */
+table { width: 100%; border-collapse: collapse; margin: 10px 0; background: var(--card); border: 1px solid var(--bd); border-radius: 8px; overflow: hidden; }
+th {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  text-align: left;
+  padding: 8px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--accent-border);
+  white-space: nowrap;
+}
+td { padding: 7px 10px; border-bottom: 1px solid #f0f0f0; font-size: 13px; white-space: nowrap; }
+tr:hover td { background: var(--accent-soft); }
+tr:last-child td { border-bottom: none; }
+
+/* ── 标签 / 徽章 ── */
+.tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 500;
+  margin-right: 3px;
+}
+.tag.hl      { background: #eef4ff; color: #2563eb; }
+.tag.binance { background: #fef9ec; color: #b45309; }
+.tag.stock   { background: #f3e8ff; color: #7c3aed; }
+.tag.pool    { background: var(--accent-soft); color: var(--accent-dark); border: 1px solid var(--accent-border); }
+
+/* ── 数值着色 ── */
+.pos { color: var(--up); }
+.neg { color: var(--down); }
+.dim { color: var(--dim); }
+.up { color: var(--up); }
+.down { color: var(--down); }
+.rsi-oversold { color: var(--up); font-weight: 700; }
+.rsi-overbought { color: var(--down); font-weight: 700; }
+.diff-hot-long { color: var(--hot-long); font-weight: 700; }
+.diff-hot-short { color: var(--hot-short); font-weight: 700; }
+.prev { color: var(--dim); font-size: 11px; }
+
+/* ── 模式横幅 ── */
+.badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 6px 6px 0 0;
+}
+.badge.ok      { background: #ecfdf5; color: #047857; }
+.badge.caution { background: #fef3c7; color: #b45309; }
+.badge.hold    { background: #eef4ff; color: #2563eb; }
+.badge.locked  { background: #fef2f2; color: #b91c1c; }
+
+.footer { color: var(--dim); font-size: 11px; margin-top: 30px; text-align: center; }
+
+/* ── 策略子页专用 ── */
+.rules { background: var(--card); border: 1px solid var(--bd); border-radius: 8px;
+         padding: 14px 16px; font-size: 13px; line-height: 1.8; }
+.hotlong { color: #d97706; font-weight: 700; }   /* 起势/热多（琥珀） */
+.hotshort { color: #ea580c; font-weight: 700; }  /* 反转/热空（深橙） */
+.blue { color: #2563eb; }
+.mono { font-family: 'SF Mono', monospace; }
+tr.hot2 { background: #fff7ed; }                 /* D池 2h涨跌≥2% 高亮 */
+tr.sus  { background: #fef2f2; }                 /* D池 疑似对倒 高亮 */
 </style>
 </head>
 <body>
-
-<div class="header">
-  <div>
-    <h1>⚡ HL Trading Dashboard</h1>
-    <div style="color:var(--dim);font-size:11px;margin-top:3px">EMO Capital · Hyperliquid 双账户自动化策略</div>
-  </div>
-  <div class="meta">
-    更新: 2026-10-29 20:30 SGT<br>
-    Acct1: 0x0476...acd5 · Acct2: 0xFdA2...acC6
-  </div>
+<div class="nav">
+  <span class="brand">MOM</span>
+  <a href="index.html">总览</a>
+  <a href="market.html" class="active">行情</a>
+  <a href="strategy_hl_mr.html">HL 均值回归</a>
+  <a href="strategy_adx_trend.html">趋势版 diff</a>
+  <a href="strategy_trend_reversion.html">捕鱼版</a>
+  <a href="strategy_binance_mr.html">币安 MR</a>
+  <a href="strategy_stock_mr.html">股票 MR</a>
+  <a href="strategy_dawang.html">大网</a>
 </div>
-
-<div class="container">
-
-<!-- ═══════════════════════════════════════════════════════ SECTION 1: OVERVIEW -->
-<div class="section">
-<div class="section-title">📊 账户总览</div>
-<div class="grid2">
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <span style="color:var(--dim);font-size:11px;text-transform:uppercase">Acct1 趋势跟踪<span class="ver">v4.6</span></span>
-      <span style="color:var(--green);font-size:11px">✅ 运行中</span>
-    </div>
-    <div class="balance">$793.23</div>
-    <div style="color:var(--dim);font-size:11px">净值(含浮动) · 7仓混合方向 · 起始~$379</div>
-    <div style="margin-top:14px">
-      <div class="stat-row"><span class="stat-label">持仓</span><span class="stat-val">7 / 8</span></div>
-      <div class="stat-row"><span class="stat-label">浮动盈亏</span><span class="stat-val" style="color:var(--red)">-$4.41（多空混合）</span></div>
-      <div class="stat-row"><span class="stat-label">扫描周期</span><span class="stat-val">每2小时 (cron 0 */2 * * *)</span></div>
-      <div class="stat-row"><span class="stat-label">候选池</span><span class="stat-val">Perp TOP50 by 24h vol</span></div>
-      <div class="stat-row"><span class="stat-label">策略</span><span class="stat-val">4h K线双蜡烛趋势跟踪</span></div>
-    </div>
+<div class="wrap">
+  <h1><span class="accent">行情看板</span> · 统一指标</h1>
+  <div class="sub">更新时间 2026-12-31 13:20:18 SGT · 30m 刷新 · 共 90 个标的
+    &nbsp;|&nbsp; 指标列均为 <b>T-2 · T-1 · 当前</b>（当前值带 ↑↓ 变化方向）· ATR 列 = 绝对值 / 占价格%</div>
+  <div class="cards">
+    <div class="card"><div class="label">HL 加密</div><div class="value">29</div></div>
+    <div class="card"><div class="label">HL 股票</div><div class="value">27</div></div>
+    <div class="card"><div class="label">币安</div><div class="value">34</div></div>
+    <div class="card"><div class="label">合计</div><div class="value">90</div></div>
   </div>
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <span style="color:var(--dim);font-size:11px;text-transform:uppercase">Acct2 均值回归<span class="ver">v5.6</span></span>
-      <span style="color:var(--green);font-size:11px">✅ 空仓待机</span>
-    </div>
-    <div class="balance">$1,071.28</div>
-    <div style="color:var(--dim);font-size:11px">USDC Spot余额 · Perp空仓 · HYPE 2次止损共-$53+</div>
-    <div style="margin-top:14px">
-      <div class="stat-row"><span class="stat-label">持仓</span><span class="stat-val">0 / 8</span></div>
-      <div class="stat-row"><span class="stat-label">空仓原因</span><span class="stat-val" style="color:var(--yellow)">RSI/BB未达极值</span></div>
-      <div class="stat-row"><span class="stat-label">扫描周期</span><span class="stat-val">每1小时 (cron 1 * * * *)</span></div>
-      <div class="stat-row"><span class="stat-label">候选池</span><span class="stat-val">Perp ALL · ATR&lt;2% 过滤</span></div>
-      <div class="stat-row"><span class="stat-label">策略</span><span class="stat-val">1h RSI+布林带均值回归</span></div>
-    </div>
+  <div class="sub">
+    筛选：
+    <button class="tag hl" onclick="filter('')">全部</button>
+    <button class="tag hl" onclick="filter('hl')">HL</button>
+    <button class="tag stock" onclick="filter('stock')">股票</button>
+    <button class="tag binance" onclick="filter('binance')">币安</button>
+    &nbsp;|&nbsp; <span class="dim">点击表头排序（再点切换升/降序）</span>
   </div>
-</div>
-</div>
-
-<!-- ═══════════════════════════════════════════════════════ SECTION 2: POSITIONS -->
-<div class="section">
-<div class="section-title">📌 当前持仓</div>
-  <div class="card">
-  <div style="color:var(--dim);font-size:11px;margin-bottom:10px">Acct1 持仓 (7/8) — 更新 2026-10-29 20:30 SGT</div>
-  <table>
-    <tr><th>代币</th><th>方向</th><th>入场价</th><th>浮盈</th><th>止损Trigger</th><th>状态</th></tr>
-    <tr class="open-row">
-      <td><strong>HYPE</strong></td><td><span class="badge long">LONG</span></td>
-      <td>$88.02</td><td style="color:var(--green)">+$35.69</td>
-      <td>~$85.4</td><td style="color:var(--green)">盈利中，追踪激活</td>
-    </tr>
-    <tr class="open-row">
-      <td><strong>ZEC</strong></td><td><span class="badge long">LONG</span></td>
-      <td>$1274</td><td style="color:var(--green)">+$8.52</td>
-      <td>~$1236</td><td style="color:var(--dim)">盈利中</td>
-    </tr>
-    <tr class="open-row">
-      <td><strong>PUMP</strong></td><td><span class="badge long">LONG</span></td>
-      <td>$0.004361</td><td style="color:var(--green)">+$9.32</td>
-      <td>~$0.00423</td><td style="color:var(--dim)">盈利中</td>
-    </tr>
-    <tr class="open-row">
-      <td><strong>LINK</strong></td><td><span class="badge short">SHORT</span></td>
-      <td>$11.502</td><td style="color:var(--red)">-$14.95</td>
-      <td>~$11.85</td><td style="color:var(--dim)">亏损，止损保护中</td>
-    </tr>
-    <tr class="open-row">
-      <td><strong>NEAR</strong></td><td><span class="badge short">SHORT</span></td>
-      <td>$4.419</td><td style="color:var(--red)">-$11.38</td>
-      <td>~$4.55</td><td style="color:var(--dim)">亏损，止损保护中</td>
-    </tr>
-    <tr class="open-row">
-      <td><strong>TAO</strong></td><td><span class="badge short">SHORT</span></td>
-      <td>$247.18</td><td style="color:var(--red)">-$6.68</td>
-      <td>~$254.6</td><td style="color:var(--dim)">亏损，止损保护中</td>
-    </tr>
-    <tr class="open-row">
-      <td><strong>WLD</strong></td><td><span class="badge short">SHORT</span></td>
-      <td>$0.4195</td><td style="color:var(--red)">-$4.51</td>
-      <td>~$0.432</td><td style="color:var(--dim)">亏损，止损保护中</td>
-    </tr>
+  <table id="tbl">
+    <thead>
+      <tr>
+        <th data-key="name">标的<span class="arrow"></span></th>
+        <th class="sortable" data-key="price">价格<span class="arrow"></span></th>
+        <th class="sortable" data-key="chg30">30m变化<span class="arrow"></span></th>
+        <th class="sortable" data-key="chg2h">2h变化<span class="arrow"></span></th>
+        <th class="sortable" data-key="chg4h">4h变化<span class="arrow"></span></th>
+        <th class="sortable" data-key="rsi">RSI(14)<span class="arrow"></span></th>
+        <th class="sortable" data-key="adx">ADX<span class="arrow"></span></th>
+        <th class="sortable" data-key="dx">DX<span class="arrow"></span></th>
+        <th class="sortable" data-key="atr">ATR(值/占比%)<span class="arrow"></span></th>
+        <th class="sortable" data-key="vol">24h交易额<span class="arrow"></span></th>
+        <th class="sortable" data-key="spread">滑点<span class="arrow"></span></th>
+        <th class="sortable" data-key="funding">资金费率<span class="arrow"></span></th>
+        <th data-key="">候选池<span class="arrow"></span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr data-price="51278.2" data-chg30="0.47" data-chg2h="0.65" data-chg4h="0.6" data-rsi="73.5" data-adx="45.1" data-dx="60.4" data-atr="413.251" data-vol="13710867086.71" data-spread="0.0002" data-funding="1.25e-05"><td><span class="tag binance">币安</span> <b>BTC</b></td><td>51,278</td><td><span class="up">+0.47%</span></td><td><span class="up">+0.65%</span></td><td><span class="up">+0.60%</span></td><td><span class="prev">71.6</span> · <span class="prev">71.2</span> · <span class="rsi-overbought">73.5 ↑</span></td><td><span class="prev">42.7</span> · <span class="prev">43.9</span> · <span class="">45.1 ↑</span></td><td><span class="prev">56.4</span> · <span class="prev">59.2</span> · <span class="diff-hot-long">60.4 ↑</span></td><td>413.25 <span class="prev">/ 0.81%</span></td><td>13.7B</td><td>0.000%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="1645.57" data-chg30="0.31" data-chg2h="-0.06" data-chg4h="0.72" data-rsi="70.7" data-adx="43.6" data-dx="62.8" data-atr="13.3703" data-vol="8755056927.88" data-spread="0.0006" data-funding="1.25e-05"><td><span class="tag binance">币安</span> <b>ETH</b></td><td>1,646</td><td><span class="up">+0.31%</span></td><td><span class="down">-0.06%</span></td><td><span class="up">+0.72%</span></td><td><span class="prev">70.4</span> · <span class="prev">69.2</span> · <span class="rsi-overbought">70.7 ↑</span></td><td><span class="prev">40.7</span> · <span class="prev">42.2</span> · <span class="">43.6 ↑</span></td><td><span class="prev">60.5</span> · <span class="prev">61.7</span> · <span class="diff-hot-long">62.8 ↑</span></td><td>13.37 <span class="prev">/ 0.81%</span></td><td>8.8B</td><td>0.001%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="51282.0" data-chg30="0.49" data-chg2h="0.65" data-chg4h="0.59" data-rsi="73.5" data-adx="44.4" data-dx="60.1" data-atr="401.9171" data-vol="3643294926.8739295" data-spread="0.002" data-funding="1.25e-05"><td><span class="tag hl">HL</span> <b>BTC</b></td><td>51,282</td><td><span class="up">+0.49%</span></td><td><span class="up">+0.65%</span></td><td><span class="up">+0.59%</span></td><td><span class="prev">71.7</span> · <span class="prev">71.1</span> · <span class="rsi-overbought">73.5 ↑</span></td><td><span class="prev">42.0</span> · <span class="prev">43.2</span> · <span class="">44.4 ↑</span></td><td><span class="prev">56.1</span> · <span class="prev">59.0</span> · <span class="diff-hot-long">60.1 ↑</span></td><td>401.92 <span class="prev">/ 0.78%</span></td><td>3.6B</td><td>0.002%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">HL MR</span><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="1046.24" data-chg30="4.35" data-chg2h="4.26" data-chg4h="3.25" data-rsi="72.5" data-adx="37.8" data-dx="56.2" data-atr="19.2574" data-vol="2989805596.84" data-spread="0.001" data-funding="1.25e-05"><td><span class="tag binance">币安</span> <b>ZEC</b></td><td>1,046</td><td><span class="up">+4.35%</span></td><td><span class="up">+4.26%</span></td><td><span class="up">+3.25%</span></td><td><span class="prev">65.1</span> · <span class="prev">60.4</span> · <span class="rsi-overbought">72.5 ↑</span></td><td><span class="prev">36.6</span> · <span class="prev">36.4</span> · <span class="">37.8 ↑</span></td><td><span class="prev">32.9</span> · <span class="prev">34.2</span> · <span class="diff-hot-long">56.2 ↑</span></td><td>19.26 <span class="prev">/ 1.86%</span></td><td>3.0B</td><td>0.001%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="4.9007" data-chg30="14.99" data-chg2h="13.86" data-chg4h="42.55" data-rsi="59.4" data-adx="18.1" data-dx="21.6" data-atr="0.5815" data-vol="2557886486.30521" data-spread="0.0306" data-funding="0.0002156425"><td><span class="tag binance">币安</span> <b>MAGMA</b></td><td>4.90</td><td><span class="up">+14.99%</span></td><td><span class="up">+13.86%</span></td><td><span class="up">+42.55%</span></td><td><span class="prev">51.8</span> · <span class="prev">51.9</span> · <span class="">59.4 ↑</span></td><td><span class="prev">18.4</span> · <span class="prev">17.9</span> · <span class="">18.1 ↑</span></td><td><span class="prev">10.8</span> · <span class="prev">10.8</span> · <span class="diff-hot-long">21.6 ↑</span></td><td>0.5815 <span class="prev">/ 11.43%</span></td><td>2.6B</td><td>0.031%</td><td><span class="up">+0.022%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="61.29" data-chg30="0.46" data-chg2h="-0.11" data-chg4h="-0.2" data-rsi="63.1" data-adx="30.8" data-dx="32.0" data-atr="0.4914" data-vol="1149073796.2439" data-spread="0.0163" data-funding="1.25e-05"><td><span class="tag binance">币安</span> <b>SOL</b></td><td>61.29</td><td><span class="up">+0.46%</span></td><td><span class="down">-0.11%</span></td><td><span class="down">-0.20%</span></td><td><span class="prev">61.7</span> · <span class="prev">60.0</span> · <span class="">63.1 ↑</span></td><td><span class="prev">30.7</span> · <span class="prev">30.7</span> · <span class="">30.8 ↑</span></td><td><span class="prev">35.4</span> · <span class="prev">30.8</span> · <span class="diff-hot-long">32.0 ↑</span></td><td>0.4914 <span class="prev">/ 0.80%</span></td><td>1.1B</td><td>0.016%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="1645.8" data-chg30="0.3" data-chg2h="-0.06" data-chg4h="0.73" data-rsi="71.0" data-adx="43.9" data-dx="62.0" data-atr="12.7991" data-vol="938288927.61881" data-spread="0.0061" data-funding="1.25e-05"><td><span class="tag hl">HL</span> <b>ETH</b></td><td>1,646</td><td><span class="up">+0.30%</span></td><td><span class="down">-0.06%</span></td><td><span class="up">+0.73%</span></td><td><span class="prev">70.6</span> · <span class="prev">69.5</span> · <span class="rsi-overbought">71.0 ↑</span></td><td><span class="prev">41.1</span> · <span class="prev">42.5</span> · <span class="">43.9 ↑</span></td><td><span class="prev">59.8</span> · <span class="prev">61.1</span> · <span class="diff-hot-long">62.0 ↑</span></td><td>12.80 <span class="prev">/ 0.78%</span></td><td>938.3M</td><td>0.006%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">HL MR</span><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="1046.145" data-chg30="4.3" data-chg2h="4.2" data-chg4h="3.21" data-rsi="72.3" data-adx="35.8" data-dx="54.8" data-atr="18.0829" data-vol="613706595.3452003" data-spread="0.0096" data-funding="1.25e-05"><td><span class="tag hl">HL</span> <b>ZEC</b></td><td>1,046</td><td><span class="up">+4.30%</span></td><td><span class="up">+4.20%</span></td><td><span class="up">+3.21%</span></td><td><span class="prev">65.2</span> · <span class="prev">60.4</span> · <span class="rsi-overbought">72.3 ↑</span></td><td><span class="prev">34.5</span> · <span class="prev">34.3</span> · <span class="">35.8 ↑</span></td><td><span class="prev">30.6</span> · <span class="prev">32.1</span> · <span class="diff-hot-long">54.8 ↑</span></td><td>18.08 <span class="prev">/ 1.74%</span></td><td>613.7M</td><td>0.010%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">HL MR</span><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="0.7674" data-chg30="0.3" data-chg2h="0.05" data-chg4h="0.31" data-rsi="63.2" data-adx="36.7" data-dx="43.8" data-atr="0.0054" data-vol="481312284.8464" data-spread="0.013" data-funding="1.25e-05"><td><span class="tag binance">币安</span> <b>XRP</b></td><td>0.7674</td><td><span class="up">+0.30%</span></td><td><span class="up">+0.05%</span></td><td><span class="up">+0.31%</span></td><td><span class="prev">63.6</span> · <span class="prev">61.0</span> · <span class="">63.2 ↑</span></td><td><span class="prev">35.5</span> · <span class="prev">36.1</span> · <span class="">36.7 ↑</span></td><td><span class="prev">42.9</span> · <span class="prev">44.7</span> · <span class="diff-hot-long">43.8 ↓</span></td><td>0.0054 <span class="prev">/ 0.70%</span></td><td>481.3M</td><td>0.013%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="70.03" data-chg30="0.99" data-chg2h="1.78" data-chg4h="3.42" data-rsi="82.0" data-adx="41.7" data-dx="72.6" data-atr="0.627" data-vol="457555901.19496" data-spread="0.0014" data-funding="6.25e-06"><td><span class="tag binance">币安</span> <b>HYPE</b></td><td>70.03</td><td><span class="up">+0.99%</span></td><td><span class="up">+1.78%</span></td><td><span class="up">+3.42%</span></td><td><span class="prev">84.2</span> · <span class="prev">78.9</span> · <span class="rsi-overbought">82.0 ↑</span></td><td><span class="prev">36.9</span> · <span class="prev">39.3</span> · <span class="">41.7 ↑</span></td><td><span class="prev">69.9</span> · <span class="prev">70.5</span> · <span class="diff-hot-long">72.6 ↑</span></td><td>0.6270 <span class="prev">/ 0.90%</span></td><td>457.6M</td><td>0.001%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="154.62" data-chg30="0.65" data-chg2h="-1.08" data-chg4h="-2.45" data-rsi="45.0" data-adx="18.1" data-dx="20.8" data-atr="2.6274" data-vol="429854521.17" data-spread="0.0064" data-funding="-4.059e-05"><td><span class="tag binance">币安</span> <b>TAO</b></td><td>154.62</td><td><span class="up">+0.65%</span></td><td><span class="down">-1.08%</span></td><td><span class="down">-2.45%</span></td><td><span class="prev">45.3</span> · <span class="prev">41.8</span> · <span class="">45.0 ↑</span></td><td><span class="prev">17.7</span> · <span class="prev">17.9</span> · <span class="">18.1 ↑</span></td><td><span class="prev">9.0</span> · <span class="prev">20.8</span> · <span class="diff-hot-short">20.8 </span></td><td>2.63 <span class="prev">/ 1.70%</span></td><td>429.9M</td><td>0.006%</td><td><span class="down">-0.004%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="2.626" data-chg30="-0.19" data-chg2h="-0.45" data-chg4h="1.94" data-rsi="64.8" data-adx="54.7" data-dx="46.8" data-atr="0.0402" data-vol="419019631.137" data-spread="0.0381" data-funding="1.25e-05"><td><span class="tag binance">币安</span> <b>NEAR</b></td><td>2.63</td><td><span class="down">-0.19%</span></td><td><span class="down">-0.45%</span></td><td><span class="up">+1.94%</span></td><td><span class="prev">70.6</span> · <span class="prev">66.1</span> · <span class="">64.8 ↓</span></td><td><span class="prev">55.5</span> · <span class="prev">55.4</span> · <span class="">54.7 ↓</span></td><td><span class="prev">73.4</span> · <span class="prev">53.4</span> · <span class="diff-hot-long">46.8 ↓</span></td><td>0.0402 <span class="prev">/ 1.53%</span></td><td>419.0M</td><td>0.038%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="0.08292" data-chg30="0.37" data-chg2h="0.21" data-chg4h="7.15" data-rsi="73.6" data-adx="48.6" data-dx="59.0" data-atr="0.0027" data-vol="389203306.789584" data-spread="0.0122" data-funding="6.25e-06"><td><span class="tag binance">币安</span> <b>STRK</b></td><td>0.0829</td><td><span class="up">+0.37%</span></td><td><span class="up">+0.21%</span></td><td><span class="up">+7.15%</span></td><td><span class="prev">72.7</span> · <span class="prev">73.1</span> · <span class="rsi-overbought">73.6 ↑</span></td><td><span class="prev">46.4</span> · <span class="prev">47.8</span> · <span class="">48.6 ↑</span></td><td><span class="prev">61.6</span> · <span class="prev">66.8</span> · <span class="diff-hot-long">59.0 ↓</span></td><td>0.0027 <span class="prev">/ 3.26%</span></td><td>389.2M</td><td>0.012%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="69.95" data-chg30="1.03" data-chg2h="1.83" data-chg4h="3.41" data-rsi="82.0" data-adx="41.6" data-dx="73.1" data-atr="0.6104" data-vol="271464464.13025993" data-spread="0.0014" data-funding="1.25e-05"><td><span class="tag hl">HL</span> <b>HYPE</b></td><td>69.95</td><td><span class="up">+1.03%</span></td><td><span class="up">+1.83%</span></td><td><span class="up">+3.41%</span></td><td><span class="prev">84.1</span> · <span class="prev">78.8</span> · <span class="rsi-overbought">82.0 ↑</span></td><td><span class="prev">36.7</span> · <span class="prev">39.2</span> · <span class="">41.6 ↑</span></td><td><span class="prev">70.4</span> · <span class="prev">71.2</span> · <span class="diff-hot-long">73.1 ↑</span></td><td>0.6104 <span class="prev">/ 0.87%</span></td><td>271.5M</td><td>0.001%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">HL MR</span><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="0.04806" data-chg30="0.46" data-chg2h="0.73" data-chg4h="0.81" data-rsi="69.8" data-adx="34.4" data-dx="46.8" data-atr="0.0004" data-vol="208194149.56474" data-spread="0.0208" data-funding="1.25e-05"><td><span class="tag binance">币安</span> <b>DOGE</b></td><td>0.0481</td><td><span class="up">+0.46%</span></td><td><span class="up">+0.73%</span></td><td><span class="up">+0.81%</span></td><td><span class="prev">68.8</span> · <span class="prev">67.3</span> · <span class="rsi-overbought">69.8 ↑</span></td><td><span class="prev">32.6</span> · <span class="prev">33.5</span> · <span class="">34.4 ↑</span></td><td><span class="prev">42.6</span> · <span class="prev">45.5</span> · <span class="diff-hot-long">46.8 ↑</span></td><td>0.0004 <span class="prev">/ 0.83%</span></td><td>208.2M</td><td>0.021%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="478.37" data-chg30="0.52" data-chg2h="0.89" data-chg4h="1.33" data-rsi="74.5" data-adx="44.4" data-dx="65.2" data-atr="3.0285" data-vol="190138632.763" data-spread="0.0021" data-funding="1.44675e-05"><td><span class="tag binance">币安</span> <b>BNB</b></td><td>478.37</td><td><span class="up">+0.52%</span></td><td><span class="up">+0.89%</span></td><td><span class="up">+1.33%</span></td><td><span class="prev">75.2</span> · <span class="prev">71.6</span> · <span class="rsi-overbought">74.5 ↑</span></td><td><span class="prev">41.2</span> · <span class="prev">42.8</span> · <span class="">44.4 ↑</span></td><td><span class="prev">63.4</span> · <span class="prev">63.7</span> · <span class="diff-hot-long">65.2 ↑</span></td><td>3.03 <span class="prev">/ 0.63%</span></td><td>190.1M</td><td>0.002%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="0.12959" data-chg30="-0.31" data-chg2h="0.15" data-chg4h="-0.83" data-rsi="60.5" data-adx="43.9" data-dx="35.5" data-atr="0.0017" data-vol="153989896.95646" data-spread="0.0077" data-funding="6.25e-06"><td><span class="tag binance">币安</span> <b>ENA</b></td><td>0.1296</td><td><span class="down">-0.31%</span></td><td><span class="up">+0.15%</span></td><td><span class="down">-0.83%</span></td><td><span class="prev">64.9</span> · <span class="prev">62.4</span> · <span class="">60.5 ↓</span></td><td><span class="prev">44.1</span> · <span class="prev">44.6</span> · <span class="">43.9 ↓</span></td><td><span class="prev">49.4</span> · <span class="prev">50.6</span> · <span class="diff-hot-long">35.5 ↓</span></td><td>0.0017 <span class="prev">/ 1.34%</span></td><td>154.0M</td><td>0.008%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="61.283" data-chg30="0.48" data-chg2h="-0.12" data-chg4h="-0.17" data-rsi="63.2" data-adx="30.4" data-dx="32.9" data-atr="0.4752" data-vol="152259938.57937" data-spread="0.0179" data-funding="1.25e-05"><td><span class="tag hl">HL</span> <b>SOL</b></td><td>61.28</td><td><span class="up">+0.48%</span></td><td><span class="down">-0.12%</span></td><td><span class="down">-0.17%</span></td><td><span class="prev">61.7</span> · <span class="prev">60.0</span> · <span class="">63.2 ↑</span></td><td><span class="prev">30.1</span> · <span class="prev">30.2</span> · <span class="">30.4 ↑</span></td><td><span class="prev">34.8</span> · <span class="prev">30.8</span> · <span class="diff-hot-long">32.9 ↑</span></td><td>0.4752 <span class="prev">/ 0.77%</span></td><td>152.3M</td><td>0.018%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">HL MR</span><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="0.003724" data-chg30="1.23" data-chg2h="-0.48" data-chg4h="1.81" data-rsi="67.0" data-adx="33.5" data-dx="48.5" data-atr="0.0001" data-vol="143897516.618045" data-spread="0.0268" data-funding="6.25e-06"><td><span class="tag binance">币安</span> <b>PUMP</b></td><td>0.0037</td><td><span class="up">+1.23%</span></td><td><span class="down">-0.48%</span></td><td><span class="up">+1.81%</span></td><td><span class="prev">68.9</span> · <span class="prev">63.4</span> · <span class="rsi-overbought">67.0 ↑</span></td><td><span class="prev">31.4</span> · <span class="prev">32.4</span> · <span class="">33.5 ↑</span></td><td><span class="prev">43.3</span> · <span class="prev">44.9</span> · <span class="diff-hot-long">48.5 ↑</span></td><td>0.0001 <span class="prev">/ 1.88%</span></td><td>143.9M</td><td>0.027%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="4.977" data-chg30="0.54" data-chg2h="-0.46" data-chg4h="-0.32" data-rsi="63.5" data-adx="49.3" data-dx="38.5" data-atr="0.0548" data-vol="138053030.802" data-spread="0.0201" data-funding="7.8225e-06"><td><span class="tag binance">币安</span> <b>UNI</b></td><td>4.98</td><td><span class="up">+0.54%</span></td><td><span class="down">-0.46%</span></td><td><span class="down">-0.32%</span></td><td><span class="prev">72.5</span> · <span class="prev">60.8</span> · <span class="">63.5 ↑</span></td><td><span class="prev">51.0</span> · <span class="prev">50.1</span> · <span class="">49.3 ↓</span></td><td><span class="prev">63.5</span> · <span class="prev">38.9</span> · <span class="diff-hot-long">38.5 ↓</span></td><td>0.0548 <span class="prev">/ 1.10%</span></td><td>138.1M</td><td>0.020%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="0.5713" data-chg30="0.45" data-chg2h="0.72" data-chg4h="0.88" data-rsi="66.9" data-adx="31.9" data-dx="41.2" data-atr="0.006" data-vol="133835126.78408" data-spread="0.0175" data-funding="1.25e-05"><td><span class="tag binance">币安</span> <b>SUI</b></td><td>0.5713</td><td><span class="up">+0.45%</span></td><td><span class="up">+0.72%</span></td><td><span class="up">+0.88%</span></td><td><span class="prev">67.8</span> · <span class="prev">65.0</span> · <span class="rsi-overbought">66.9 ↑</span></td><td><span class="prev">30.4</span> · <span class="prev">31.2</span> · <span class="">31.9 ↑</span></td><td><span class="prev">38.3</span> · <span class="prev">41.2</span> · <span class="diff-hot-long">41.2 </span></td><td>0.0060 <span class="prev">/ 1.04%</span></td><td>133.8M</td><td>0.018%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="0.1294" data-chg30="0.31" data-chg2h="0.23" data-chg4h="-0.23" data-rsi="65.7" data-adx="40.1" data-dx="48.9" data-atr="0.0012" data-vol="122654476.3961" data-spread="0.0774" data-funding="1.25e-05"><td><span class="tag binance">币安</span> <b>ADA</b></td><td>0.1294</td><td><span class="up">+0.31%</span></td><td><span class="up">+0.23%</span></td><td><span class="down">-0.23%</span></td><td><span class="prev">66.9</span> · <span class="prev">64.2</span> · <span class="rsi-overbought">65.7 ↑</span></td><td><span class="prev">38.5</span> · <span class="prev">39.4</span> · <span class="">40.1 ↑</span></td><td><span class="prev">50.9</span> · <span class="prev">50.9</span> · <span class="diff-hot-long">48.9 ↓</span></td><td>0.0012 <span class="prev">/ 0.96%</span></td><td>122.7M</td><td>0.077%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="136.7" data-chg30="0.12" data-chg2h="-0.41" data-chg4h="0.69" data-rsi="47.0" data-adx="35.0" data-dx="11.6" data-atr="0.5646" data-vol="120725910.03624" data-spread="0.0073" data-funding="6.25e-06"><td><span class="tag stock">股票</span> <b>NVDA</b></td><td>136.70</td><td><span class="up">+0.12%</span></td><td><span class="down">-0.41%</span></td><td><span class="up">+0.69%</span></td><td><span class="prev">45.9</span> · <span class="prev">44.9</span> · <span class="">47.0 ↑</span></td><td><span class="prev">38.7</span> · <span class="prev">36.8</span> · <span class="">35.0 ↓</span></td><td><span class="prev">12.8</span> · <span class="prev">12.8</span> · <span class="down">11.6 ↓</span></td><td>0.5646 <span class="prev">/ 0.41%</span></td><td>120.7M</td><td>0.007%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">股票</span></td></tr><tr data-price="7.808" data-chg30="0.29" data-chg2h="-0.11" data-chg4h="-0.25" data-rsi="67.0" data-adx="37.2" data-dx="48.0" data-atr="0.0704" data-vol="120056182.791" data-spread="0.0128" data-funding="1.25e-05"><td><span class="tag binance">币安</span> <b>LINK</b></td><td>7.81</td><td><span class="up">+0.29%</span></td><td><span class="down">-0.11%</span></td><td><span class="down">-0.25%</span></td><td><span class="prev">69.1</span> · <span class="prev">65.6</span> · <span class="rsi-overbought">67.0 ↑</span></td><td><span class="prev">35.5</span> · <span class="prev">36.4</span> · <span class="">37.2 ↑</span></td><td><span class="prev">48.3</span> · <span class="prev">48.3</span> · <span class="diff-hot-long">48.0 ↓</span></td><td>0.0704 <span class="prev">/ 0.90%</span></td><td>120.1M</td><td>0.013%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="154.46" data-chg30="0.74" data-chg2h="-0.98" data-chg4h="-2.32" data-rsi="45.6" data-adx="18.9" data-dx="19.2" data-atr="2.5714" data-vol="110338376.87195997" data-spread="0.0322" data-funding="-0.000180149"><td><span class="tag hl">HL</span> <b>TAO</b></td><td>154.46</td><td><span class="up">+0.74%</span></td><td><span class="down">-0.98%</span></td><td><span class="down">-2.32%</span></td><td><span class="prev">45.4</span> · <span class="prev">41.9</span> · <span class="">45.6 ↑</span></td><td><span class="prev">18.9</span> · <span class="prev">18.9</span> · <span class="">18.9 </span></td><td><span class="prev">10.2</span> · <span class="prev">19.2</span> · <span class="down">19.2 </span></td><td>2.57 <span class="prev">/ 1.66%</span></td><td>110.3M</td><td>0.032%</td><td><span class="down">-0.018%</span></td><td><span class="tag pool">HL MR</span><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="0.2599" data-chg30="-0.11" data-chg2h="0.89" data-chg4h="-0.42" data-rsi="63.8" data-adx="36.3" data-dx="42.4" data-atr="0.0033" data-vol="106262001.005" data-spread="0.0385" data-funding="1.25e-05"><td><span class="tag binance">币安</span> <b>WLD</b></td><td>0.2599</td><td><span class="down">-0.11%</span></td><td><span class="up">+0.89%</span></td><td><span class="down">-0.42%</span></td><td><span class="prev">65.6</span> · <span class="prev">64.7</span> · <span class="">63.8 ↓</span></td><td><span class="prev">35.2</span> · <span class="prev">35.8</span> · <span class="">36.3 ↑</span></td><td><span class="prev">41.4</span> · <span class="prev">43.2</span> · <span class="diff-hot-long">42.4 ↓</span></td><td>0.0033 <span class="prev">/ 1.27%</span></td><td>106.3M</td><td>0.038%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="2.6286" data-chg30="-0.2" data-chg2h="-0.49" data-chg4h="1.87" data-rsi="64.6" data-adx="55.6" data-dx="48.6" data-atr="0.0391" data-vol="99840001.65250997" data-spread="0.0038" data-funding="1.25e-05"><td><span class="tag hl">HL</span> <b>NEAR</b></td><td>2.63</td><td><span class="down">-0.20%</span></td><td><span class="down">-0.49%</span></td><td><span class="up">+1.87%</span></td><td><span class="prev">70.4</span> · <span class="prev">65.9</span> · <span class="">64.6 ↓</span></td><td><span class="prev">56.3</span> · <span class="prev">56.2</span> · <span class="">55.6 ↓</span></td><td><span class="prev">74.3</span> · <span class="prev">54.6</span> · <span class="diff-hot-long">48.6 ↓</span></td><td>0.0391 <span class="prev">/ 1.49%</span></td><td>99.8M</td><td>0.004%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">HL MR</span><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="98.24" data-chg30="0.68" data-chg2h="-0.22" data-chg4h="-1.06" data-rsi="64.8" data-adx="39.6" data-dx="35.7" data-atr="0.9962" data-vol="83557222.544" data-spread="0.0102" data-funding="1.25e-05"><td><span class="tag binance">币安</span> <b>AAVE</b></td><td>98.24</td><td><span class="up">+0.68%</span></td><td><span class="down">-0.22%</span></td><td><span class="down">-1.06%</span></td><td><span class="prev">67.0</span> · <span class="prev">61.4</span> · <span class="">64.8 ↑</span></td><td><span class="prev">40.1</span> · <span class="prev">39.9</span> · <span class="">39.6 ↓</span></td><td><span class="prev">47.7</span> · <span class="prev">36.7</span> · <span class="diff-hot-long">35.7 ↓</span></td><td>0.9962 <span class="prev">/ 1.01%</span></td><td>83.6M</td><td>0.010%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="5.741" data-chg30="0.56" data-chg2h="0.09" data-chg4h="-0.4" data-rsi="65.2" data-adx="34.2" data-dx="39.7" data-atr="0.0469" data-vol="62066265.724" data-spread="0.0174" data-funding="1.25e-05"><td><span class="tag binance">币安</span> <b>AVAX</b></td><td>5.74</td><td><span class="up">+0.56%</span></td><td><span class="up">+0.09%</span></td><td><span class="down">-0.40%</span></td><td><span class="prev">63.0</span> · <span class="prev">61.7</span> · <span class="rsi-overbought">65.2 ↑</span></td><td><span class="prev">33.6</span> · <span class="prev">33.8</span> · <span class="">34.2 ↑</span></td><td><span class="prev">35.2</span> · <span class="prev">35.2</span> · <span class="diff-hot-long">39.7 ↑</span></td><td>0.0469 <span class="prev">/ 0.81%</span></td><td>62.1M</td><td>0.017%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="0.00373" data-chg30="1.2" data-chg2h="-0.48" data-chg4h="1.84" data-rsi="67.1" data-adx="32.4" data-dx="45.6" data-atr="0.0001" data-vol="62045291.213555984" data-spread="0.0268" data-funding="1.59909e-05"><td><span class="tag hl">HL</span> <b>PUMP</b></td><td>0.0037</td><td><span class="up">+1.20%</span></td><td><span class="down">-0.48%</span></td><td><span class="up">+1.84%</span></td><td><span class="prev">69.0</span> · <span class="prev">63.6</span> · <span class="rsi-overbought">67.1 ↑</span></td><td><span class="prev">30.7</span> · <span class="prev">31.4</span> · <span class="">32.4 ↑</span></td><td><span class="prev">38.9</span> · <span class="prev">40.2</span> · <span class="diff-hot-long">45.6 ↑</span></td><td>0.0001 <span class="prev">/ 1.92%</span></td><td>62.0M</td><td>0.027%</td><td><span class="up">+0.002%</span></td><td><span class="tag pool">HL MR</span><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="0.147" data-chg30="0.27" data-chg2h="0.14" data-chg4h="-1.26" data-rsi="56.9" data-adx="24.2" data-dx="24.9" data-atr="0.0019" data-vol="59338999.915" data-spread="0.068" data-funding="4.75625e-06"><td><span class="tag binance">币安</span> <b>ONDO</b></td><td>0.1470</td><td><span class="up">+0.27%</span></td><td><span class="up">+0.14%</span></td><td><span class="down">-1.26%</span></td><td><span class="prev">60.5</span> · <span class="prev">55.6</span> · <span class="">56.9 ↑</span></td><td><span class="prev">24.0</span> · <span class="prev">24.1</span> · <span class="">24.2 ↑</span></td><td><span class="prev">28.0</span> · <span class="prev">24.9</span> · <span class="diff-hot-long">24.9 </span></td><td>0.0019 <span class="prev">/ 1.31%</span></td><td>59.3M</td><td>0.068%</td><td><span class="up">+0.000%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="2.5702" data-chg30="1.3" data-chg2h="0.64" data-chg4h="2.65" data-rsi="68.9" data-adx="44.6" data-dx="49.9" data-atr="0.0502" data-vol="58997762.9419" data-spread="0.0078" data-funding="6.25e-06"><td><span class="tag binance">币安</span> <b>LIT</b></td><td>2.57</td><td><span class="up">+1.30%</span></td><td><span class="up">+0.64%</span></td><td><span class="up">+2.65%</span></td><td><span class="prev">68.0</span> · <span class="prev">65.8</span> · <span class="rsi-overbought">68.9 ↑</span></td><td><span class="prev">43.9</span> · <span class="prev">44.2</span> · <span class="">44.6 ↑</span></td><td><span class="prev">46.2</span> · <span class="prev">47.0</span> · <span class="diff-hot-long">49.9 ↑</span></td><td>0.0502 <span class="prev">/ 1.96%</span></td><td>59.0M</td><td>0.008%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="696.93" data-chg30="0.14" data-chg2h="-0.36" data-chg4h="0.42" data-rsi="43.5" data-adx="26.5" data-dx="4.0" data-atr="2.9087" data-vol="56421640.31324999" data-spread="0.0072" data-funding="6.25e-06"><td><span class="tag stock">股票</span> <b>MU</b></td><td>696.93</td><td><span class="up">+0.14%</span></td><td><span class="down">-0.36%</span></td><td><span class="up">+0.42%</span></td><td><span class="prev">42.3</span> · <span class="prev">39.8</span> · <span class="">43.5 ↑</span></td><td><span class="prev">30.1</span> · <span class="prev">28.3</span> · <span class="">26.5 ↓</span></td><td><span class="prev">3.6</span> · <span class="prev">4.0</span> · <span class="down">4.0 </span></td><td>2.91 <span class="prev">/ 0.42%</span></td><td>56.4M</td><td>0.007%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">股票</span></td></tr><tr data-price="36.339" data-chg30="0.3" data-chg2h="-0.33" data-chg4h="-0.45" data-rsi="53.0" data-adx="17.0" data-dx="5.8" data-atr="0.5395" data-vol="56226310.30563" data-spread="0.0028" data-funding="6.25e-06"><td><span class="tag binance">币安</span> <b>VVV</b></td><td>36.34</td><td><span class="up">+0.30%</span></td><td><span class="down">-0.33%</span></td><td><span class="down">-0.45%</span></td><td><span class="prev">45.1</span> · <span class="prev">51.5</span> · <span class="">53.0 ↑</span></td><td><span class="prev">19.0</span> · <span class="prev">17.9</span> · <span class="">17.0 ↓</span></td><td><span class="prev">15.2</span> · <span class="prev">4.0</span> · <span class="up">5.8 ↑</span></td><td>0.5395 <span class="prev">/ 1.48%</span></td><td>56.2M</td><td>0.003%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="0.12101" data-chg30="0.97" data-chg2h="-0.05" data-chg4h="2.74" data-rsi="62.4" data-adx="16.9" data-dx="16.5" data-atr="0.0019" data-vol="56094308.460541" data-spread="0.0083" data-funding="1.25e-05"><td><span class="tag binance">币安</span> <b>ALGO</b></td><td>0.1210</td><td><span class="up">+0.97%</span></td><td><span class="down">-0.05%</span></td><td><span class="up">+2.74%</span></td><td><span class="prev">54.1</span> · <span class="prev">58.5</span> · <span class="">62.4 ↑</span></td><td><span class="prev">17.8</span> · <span class="prev">16.9</span> · <span class="">16.9 </span></td><td><span class="prev">9.3</span> · <span class="prev">4.7</span> · <span class="up">16.5 ↑</span></td><td>0.0019 <span class="prev">/ 1.53%</span></td><td>56.1M</td><td>0.008%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="41.36" data-chg30="0.46" data-chg2h="0.91" data-chg4h="1.08" data-rsi="68.8" data-adx="36.0" data-dx="46.0" data-atr="0.3341" data-vol="53429241.37" data-spread="0.0242" data-funding="1.25e-05"><td><span class="tag binance">币安</span> <b>LTC</b></td><td>41.36</td><td><span class="up">+0.46%</span></td><td><span class="up">+0.91%</span></td><td><span class="up">+1.08%</span></td><td><span class="prev">62.7</span> · <span class="prev">66.4</span> · <span class="rsi-overbought">68.8 ↑</span></td><td><span class="prev">34.7</span> · <span class="prev">35.3</span> · <span class="">36.0 ↑</span></td><td><span class="prev">35.5</span> · <span class="prev">42.4</span> · <span class="diff-hot-long">46.0 ↑</span></td><td>0.3341 <span class="prev">/ 0.81%</span></td><td>53.4M</td><td>0.024%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="281.2" data-chg30="-0.02" data-chg2h="-0.29" data-chg4h="-0.11" data-rsi="40.4" data-adx="25.1" data-dx="21.8" data-atr="0.5628" data-vol="50736187.812549986" data-spread="0.0036" data-funding="6.25e-06"><td><span class="tag stock">股票</span> <b>GOOGL</b></td><td>281.20</td><td><span class="down">-0.02%</span></td><td><span class="down">-0.29%</span></td><td><span class="down">-0.11%</span></td><td><span class="prev">44.6</span> · <span class="prev">40.9</span> · <span class="">40.4 ↓</span></td><td><span class="prev">25.8</span> · <span class="prev">25.3</span> · <span class="">25.1 ↓</span></td><td><span class="prev">7.3</span> · <span class="prev">19.7</span> · <span class="diff-hot-short">21.8 ↑</span></td><td>0.5628 <span class="prev">/ 0.20%</span></td><td>50.7M</td><td>0.004%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">股票</span></td></tr><tr data-price="191.17" data-chg30="0.64" data-chg2h="-0.18" data-chg4h="-0.12" data-rsi="65.6" data-adx="40.3" data-dx="44.6" data-atr="1.776" data-vol="50234189.29" data-spread="0.0052" data-funding="1.25e-05"><td><span class="tag binance">币安</span> <b>BCH</b></td><td>191.17</td><td><span class="up">+0.64%</span></td><td><span class="down">-0.18%</span></td><td><span class="down">-0.12%</span></td><td><span class="prev">67.5</span> · <span class="prev">62.5</span> · <span class="rsi-overbought">65.6 ↑</span></td><td><span class="prev">39.7</span> · <span class="prev">40.0</span> · <span class="">40.3 ↑</span></td><td><span class="prev">51.4</span> · <span class="prev">44.2</span> · <span class="diff-hot-long">44.6 ↑</span></td><td>1.78 <span class="prev">/ 0.93%</span></td><td>50.2M</td><td>0.005%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="3554.72" data-chg30="0.08" data-chg2h="0.18" data-chg4h="1.45" data-rsi="74.6" data-adx="20.4" data-dx="40.6" data-atr="9.6968" data-vol="48654436.8859" data-spread="0.0003" data-funding="6.25e-06"><td><span class="tag binance">币安</span> <b>PAXG</b></td><td>3,555</td><td><span class="up">+0.08%</span></td><td><span class="up">+0.18%</span></td><td><span class="up">+1.45%</span></td><td><span class="prev">72.4</span> · <span class="prev">73.5</span> · <span class="rsi-overbought">74.6 ↑</span></td><td><span class="prev">17.2</span> · <span class="prev">18.8</span> · <span class="">20.4 ↑</span></td><td><span class="prev">39.1</span> · <span class="prev">40.6</span> · <span class="diff-hot-long">40.6 </span></td><td>9.70 <span class="prev">/ 0.27%</span></td><td>48.7M</td><td>0.000%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="0.08298" data-chg30="0.38" data-chg2h="0.17" data-chg4h="7.12" data-rsi="73.4" data-adx="48.9" data-dx="59.1" data-atr="0.0026" data-vol="47153235.66555301" data-spread="0.0121" data-funding="1.54635e-05"><td><span class="tag hl">HL</span> <b>STRK</b></td><td>0.0830</td><td><span class="up">+0.38%</span></td><td><span class="up">+0.17%</span></td><td><span class="up">+7.12%</span></td><td><span class="prev">72.5</span> · <span class="prev">72.9</span> · <span class="rsi-overbought">73.4 ↑</span></td><td><span class="prev">46.6</span> · <span class="prev">48.1</span> · <span class="">48.9 ↑</span></td><td><span class="prev">62.1</span> · <span class="prev">67.4</span> · <span class="diff-hot-long">59.1 ↓</span></td><td>0.0026 <span class="prev">/ 3.16%</span></td><td>47.2M</td><td>0.012%</td><td><span class="up">+0.002%</span></td><td><span class="tag pool">HL MR</span><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="85.95" data-chg30="0.28" data-chg2h="-0.12" data-chg4h="0.9" data-rsi="52.9" data-adx="21.6" data-dx="16.2" data-atr="0.4572" data-vol="46738187.13771199" data-spread="0.0035" data-funding="6.25e-06"><td><span class="tag stock">股票</span> <b>SNDK</b></td><td>85.95</td><td><span class="up">+0.28%</span></td><td><span class="down">-0.12%</span></td><td><span class="up">+0.90%</span></td><td><span class="prev">47.9</span> · <span class="prev">48.5</span> · <span class="">52.9 ↑</span></td><td><span class="prev">22.9</span> · <span class="prev">22.0</span> · <span class="">21.6 ↓</span></td><td><span class="prev">9.5</span> · <span class="prev">9.5</span> · <span class="up">16.2 ↑</span></td><td>0.4572 <span class="prev">/ 0.53%</span></td><td>46.7M</td><td>0.004%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">股票</span></td></tr><tr data-price="398.11" data-chg30="0.51" data-chg2h="0.5" data-chg4h="-0.48" data-rsi="56.9" data-adx="27.6" data-dx="24.7" data-atr="3.4414" data-vol="41397052.13" data-spread="0.0025" data-funding="1.25e-05"><td><span class="tag binance">币安</span> <b>XMR</b></td><td>398.11</td><td><span class="up">+0.51%</span></td><td><span class="up">+0.50%</span></td><td><span class="down">-0.48%</span></td><td><span class="prev">54.9</span> · <span class="prev">53.4</span> · <span class="">56.9 ↑</span></td><td><span class="prev">28.3</span> · <span class="prev">27.8</span> · <span class="">27.6 ↓</span></td><td><span class="prev">20.8</span> · <span class="prev">21.5</span> · <span class="diff-hot-long">24.7 ↑</span></td><td>3.44 <span class="prev">/ 0.87%</span></td><td>41.4M</td><td>0.003%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="5.241" data-chg30="0.54" data-chg2h="0.19" data-chg4h="0.17" data-rsi="64.6" data-adx="35.3" data-dx="29.6" data-atr="0.0498" data-vol="38185444.364" data-spread="0.0191" data-funding="1.25e-05"><td><span class="tag binance">币安</span> <b>INJ</b></td><td>5.24</td><td><span class="up">+0.54%</span></td><td><span class="up">+0.19%</span></td><td><span class="up">+0.17%</span></td><td><span class="prev">70.0</span> · <span class="prev">61.9</span> · <span class="">64.6 ↑</span></td><td><span class="prev">36.2</span> · <span class="prev">35.7</span> · <span class="">35.3 ↓</span></td><td><span class="prev">43.5</span> · <span class="prev">29.6</span> · <span class="diff-hot-long">29.6 </span></td><td>0.0498 <span class="prev">/ 0.95%</span></td><td>38.2M</td><td>0.019%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="0.10125" data-chg30="0.56" data-chg2h="0.95" data-chg4h="0.57" data-rsi="67.8" data-adx="40.7" data-dx="52.0" data-atr="0.0012" data-vol="37724081.45639" data-spread="0.0198" data-funding="1.25e-05"><td><span class="tag binance">币安</span> <b>ARB</b></td><td>0.1013</td><td><span class="up">+0.56%</span></td><td><span class="up">+0.95%</span></td><td><span class="up">+0.57%</span></td><td><span class="prev">69.7</span> · <span class="prev">65.7</span> · <span class="rsi-overbought">67.8 ↑</span></td><td><span class="prev">38.8</span> · <span class="prev">39.8</span> · <span class="">40.7 ↑</span></td><td><span class="prev">51.5</span> · <span class="prev">52.6</span> · <span class="diff-hot-long">52.0 ↓</span></td><td>0.0012 <span class="prev">/ 1.19%</span></td><td>37.7M</td><td>0.020%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="0.11016" data-chg30="0.23" data-chg2h="-0.31" data-chg4h="-0.28" data-rsi="59.8" data-adx="29.6" data-dx="25.7" data-atr="0.0009" data-vol="36723942.43527" data-spread="0.0091" data-funding="2.615e-06"><td><span class="tag binance">币安</span> <b>XLM</b></td><td>0.1102</td><td><span class="up">+0.23%</span></td><td><span class="down">-0.31%</span></td><td><span class="down">-0.28%</span></td><td><span class="prev">64.8</span> · <span class="prev">58.2</span> · <span class="">59.8 ↑</span></td><td><span class="prev">30.2</span> · <span class="prev">29.9</span> · <span class="">29.6 ↓</span></td><td><span class="prev">41.4</span> · <span class="prev">26.5</span> · <span class="diff-hot-long">25.7 ↓</span></td><td>0.0009 <span class="prev">/ 0.85%</span></td><td>36.7M</td><td>0.009%</td><td><span class="up">+0.000%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="4.2653" data-chg30="2.05" data-chg2h="0.49" data-chg4h="2.69" data-rsi="46.6" data-adx="26.0" data-dx="8.8" data-atr="0.0913" data-vol="31793882.3214" data-spread="0.0211" data-funding="1.394125e-05"><td><span class="tag binance">币安</span> <b>PIEVERSE</b></td><td>4.27</td><td><span class="up">+2.05%</span></td><td><span class="up">+0.49%</span></td><td><span class="up">+2.69%</span></td><td><span class="prev">39.0</span> · <span class="prev">37.8</span> · <span class="">46.6 ↑</span></td><td><span class="prev">27.3</span> · <span class="prev">27.3</span> · <span class="">26.0 ↓</span></td><td><span class="prev">20.1</span> · <span class="prev">26.7</span> · <span class="down">8.8 ↓</span></td><td>0.0913 <span class="prev">/ 2.10%</span></td><td>31.8M</td><td>0.021%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="0.55" data-chg30="0.44" data-chg2h="0.09" data-chg4h="0.71" data-rsi="64.0" data-adx="33.9" data-dx="37.1" data-atr="0.0054" data-vol="30456149.27676" data-spread="0.0182" data-funding="1.25e-05"><td><span class="tag binance">币安</span> <b>DOT</b></td><td>0.5500</td><td><span class="up">+0.44%</span></td><td><span class="up">+0.09%</span></td><td><span class="up">+0.71%</span></td><td><span class="prev">65.8</span> · <span class="prev">61.9</span> · <span class="">64.0 ↑</span></td><td><span class="prev">33.4</span> · <span class="prev">33.6</span> · <span class="">33.9 ↑</span></td><td><span class="prev">41.6</span> · <span class="prev">37.1</span> · <span class="diff-hot-long">37.1 </span></td><td>0.0054 <span class="prev">/ 0.98%</span></td><td>30.5M</td><td>0.018%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">币安MR</span></td></tr><tr data-price="2.5703" data-chg30="1.3" data-chg2h="0.66" data-chg4h="2.6" data-rsi="68.7" data-adx="45.0" data-dx="50.4" data-atr="0.0486" data-vol="29814310.437200002" data-spread="0.0039" data-funding="1.25e-05"><td><span class="tag hl">HL</span> <b>LIT</b></td><td>2.57</td><td><span class="up">+1.30%</span></td><td><span class="up">+0.66%</span></td><td><span class="up">+2.60%</span></td><td><span class="prev">67.9</span> · <span class="prev">65.6</span> · <span class="rsi-overbought">68.7 ↑</span></td><td><span class="prev">44.4</span> · <span class="prev">44.6</span> · <span class="">45.0 ↑</span></td><td><span class="prev">46.4</span> · <span class="prev">47.1</span> · <span class="diff-hot-long">50.4 ↑</span></td><td>0.0486 <span class="prev">/ 1.90%</span></td><td>29.8M</td><td>0.004%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">HL MR</span><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="0.76749" data-chg30="0.3" data-chg2h="0.12" data-chg4h="0.32" data-rsi="63.7" data-adx="36.7" data-dx="43.9" data-atr="0.0051" data-vol="25732941.68008" data-spread="0.0013" data-funding="6.8703e-06"><td><span class="tag hl">HL</span> <b>XRP</b></td><td>0.7675</td><td><span class="up">+0.30%</span></td><td><span class="up">+0.12%</span></td><td><span class="up">+0.32%</span></td><td><span class="prev">63.9</span> · <span class="prev">61.6</span> · <span class="">63.7 ↑</span></td><td><span class="prev">35.4</span> · <span class="prev">36.1</span> · <span class="">36.7 ↑</span></td><td><span class="prev">43.8</span> · <span class="prev">45.6</span> · <span class="diff-hot-long">43.9 ↓</span></td><td>0.0051 <span class="prev">/ 0.67%</span></td><td>25.7M</td><td>0.001%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">HL MR</span><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="398.05" data-chg30="0.58" data-chg2h="0.59" data-chg4h="-0.4" data-rsi="57.4" data-adx="26.5" data-dx="23.1" data-atr="3.3739" data-vol="19766775.257879995" data-spread="0.0176" data-funding="1.25e-05"><td><span class="tag hl">HL</span> <b>XMR</b></td><td>398.05</td><td><span class="up">+0.58%</span></td><td><span class="up">+0.59%</span></td><td><span class="down">-0.40%</span></td><td><span class="prev">54.7</span> · <span class="prev">53.5</span> · <span class="">57.4 ↑</span></td><td><span class="prev">27.3</span> · <span class="prev">26.8</span> · <span class="">26.5 ↓</span></td><td><span class="prev">19.6</span> · <span class="prev">20.2</span> · <span class="diff-hot-long">23.1 ↑</span></td><td>3.37 <span class="prev">/ 0.85%</span></td><td>19.8M</td><td>0.018%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">HL MR</span><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="339.17" data-chg30="0.0" data-chg2h="-0.09" data-chg4h="-0.17" data-rsi="39.6" data-adx="29.5" data-dx="4.9" data-atr="0.4623" data-vol="19580093.98026" data-spread="0.0029" data-funding="-1.00366e-05"><td><span class="tag stock">股票</span> <b>AAPL</b></td><td>339.17</td><td><span class="dim">0.00%</span></td><td><span class="down">-0.09%</span></td><td><span class="down">-0.17%</span></td><td><span class="prev">38.2</span> · <span class="prev">39.6</span> · <span class="">39.6 </span></td><td><span class="prev">33.5</span> · <span class="prev">31.4</span> · <span class="">29.5 ↓</span></td><td><span class="prev">26.3</span> · <span class="prev">4.9</span> · <span class="down">4.9 </span></td><td>0.4623 <span class="prev">/ 0.14%</span></td><td>19.6M</td><td>0.003%</td><td><span class="down">-0.001%</span></td><td><span class="tag pool">股票</span></td></tr><tr data-price="45.153" data-chg30="0.37" data-chg2h="0.22" data-chg4h="0.66" data-rsi="62.8" data-adx="33.6" data-dx="41.7" data-atr="0.3537" data-vol="17324496.760360014" data-spread="0.0155" data-funding="6.25e-06"><td><span class="tag stock">股票</span> <b>CRCL</b></td><td>45.15</td><td><span class="up">+0.37%</span></td><td><span class="up">+0.22%</span></td><td><span class="up">+0.66%</span></td><td><span class="prev">61.9</span> · <span class="prev">60.3</span> · <span class="">62.8 ↑</span></td><td><span class="prev">32.2</span> · <span class="prev">32.9</span> · <span class="">33.6 ↑</span></td><td><span class="prev">38.8</span> · <span class="prev">42.3</span> · <span class="diff-hot-long">41.7 ↓</span></td><td>0.3537 <span class="prev">/ 0.78%</span></td><td>17.3M</td><td>0.015%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">股票</span></td></tr><tr data-price="36.381" data-chg30="0.25" data-chg2h="-0.48" data-chg4h="-0.61" data-rsi="52.6" data-adx="17.4" data-dx="6.0" data-atr="0.529" data-vol="17276736.457180005" data-spread="0.0192" data-funding="2.24972e-05"><td><span class="tag hl">HL</span> <b>VVV</b></td><td>36.38</td><td><span class="up">+0.25%</span></td><td><span class="down">-0.48%</span></td><td><span class="down">-0.61%</span></td><td><span class="prev">44.8</span> · <span class="prev">51.3</span> · <span class="">52.6 ↑</span></td><td><span class="prev">19.5</span> · <span class="prev">18.3</span> · <span class="">17.4 ↓</span></td><td><span class="prev">14.2</span> · <span class="prev">3.1</span> · <span class="up">6.0 ↑</span></td><td>0.5290 <span class="prev">/ 1.45%</span></td><td>17.3M</td><td>0.019%</td><td><span class="up">+0.002%</span></td><td><span class="tag pool">HL MR</span><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="0.1469" data-chg30="0.24" data-chg2h="0.01" data-chg4h="-1.34" data-rsi="56.6" data-adx="23.2" data-dx="23.7" data-atr="0.0018" data-vol="14052690.562329995" data-spread="0.0136" data-funding="-7.25036e-05"><td><span class="tag hl">HL</span> <b>ONDO</b></td><td>0.1469</td><td><span class="up">+0.24%</span></td><td><span class="up">+0.01%</span></td><td><span class="down">-1.34%</span></td><td><span class="prev">60.3</span> · <span class="prev">55.4</span> · <span class="">56.6 ↑</span></td><td><span class="prev">23.1</span> · <span class="prev">23.1</span> · <span class="">23.2 ↑</span></td><td><span class="prev">26.5</span> · <span class="prev">23.7</span> · <span class="diff-hot-long">23.7 </span></td><td>0.0018 <span class="prev">/ 1.23%</span></td><td>14.1M</td><td>0.014%</td><td><span class="down">-0.007%</span></td><td><span class="tag pool">HL MR</span><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="702.54" data-chg30="-0.06" data-chg2h="-0.25" data-chg4h="-0.14" data-rsi="35.3" data-adx="31.5" data-dx="28.6" data-atr="1.4417" data-vol="13970973.078379996" data-spread="0.0014" data-funding="1.0206e-06"><td><span class="tag stock">股票</span> <b>META</b></td><td>702.54</td><td><span class="down">-0.06%</span></td><td><span class="down">-0.25%</span></td><td><span class="down">-0.14%</span></td><td><span class="prev">38.2</span> · <span class="prev">36.8</span> · <span class="">35.3 ↓</span></td><td><span class="prev">32.3</span> · <span class="prev">31.7</span> · <span class="">31.5 ↓</span></td><td><span class="prev">20.1</span> · <span class="prev">23.7</span> · <span class="diff-hot-short">28.6 ↑</span></td><td>1.44 <span class="prev">/ 0.20%</span></td><td>14.0M</td><td>0.001%</td><td><span class="up">+0.000%</span></td><td><span class="tag pool">股票</span></td></tr><tr data-price="67.352" data-chg30="0.52" data-chg2h="0.56" data-chg4h="1.59" data-rsi="70.3" data-adx="46.1" data-dx="64.5" data-atr="0.746" data-vol="13605158.765730001" data-spread="0.0015" data-funding="-2.29285e-05"><td><span class="tag stock">股票</span> <b>MSTR</b></td><td>67.35</td><td><span class="up">+0.52%</span></td><td><span class="up">+0.56%</span></td><td><span class="up">+1.59%</span></td><td><span class="prev">70.8</span> · <span class="prev">68.5</span> · <span class="rsi-overbought">70.3 ↑</span></td><td><span class="prev">43.2</span> · <span class="prev">44.7</span> · <span class="">46.1 ↑</span></td><td><span class="prev">61.5</span> · <span class="prev">63.1</span> · <span class="diff-hot-long">64.5 ↑</span></td><td>0.7460 <span class="prev">/ 1.11%</span></td><td>13.6M</td><td>0.002%</td><td><span class="down">-0.002%</span></td><td><span class="tag pool">股票</span></td></tr><tr data-price="0.00399" data-chg30="0.25" data-chg2h="-0.22" data-chg4h="-1.38" data-rsi="60.0" data-adx="29.7" data-dx="17.5" data-atr="0.0" data-vol="13566238.500305" data-spread="0.0251" data-funding="1.25e-05"><td><span class="tag hl">HL</span> <b>kPEPE</b></td><td>0.0040</td><td><span class="up">+0.25%</span></td><td><span class="down">-0.22%</span></td><td><span class="down">-1.38%</span></td><td><span class="prev">63.8</span> · <span class="prev">58.7</span> · <span class="">60.0 ↑</span></td><td><span class="prev">31.6</span> · <span class="prev">30.6</span> · <span class="">29.7 ↓</span></td><td><span class="prev">16.9</span> · <span class="prev">17.5</span> · <span class="up">17.5 </span></td><td>0.0000 <span class="prev">/ 1.01%</span></td><td>13.6M</td><td>0.025%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">HL MR</span><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="0.129613" data-chg30="-0.35" data-chg2h="0.14" data-chg4h="-0.91" data-rsi="60.3" data-adx="44.2" data-dx="35.8" data-atr="0.0017" data-vol="13061902.651359998" data-spread="0.0077" data-funding="1.25e-05"><td><span class="tag hl">HL</span> <b>ENA</b></td><td>0.1296</td><td><span class="down">-0.35%</span></td><td><span class="up">+0.14%</span></td><td><span class="down">-0.91%</span></td><td><span class="prev">65.1</span> · <span class="prev">62.4</span> · <span class="">60.3 ↓</span></td><td><span class="prev">44.5</span> · <span class="prev">44.8</span> · <span class="">44.2 ↓</span></td><td><span class="prev">47.6</span> · <span class="prev">49.1</span> · <span class="diff-hot-long">35.8 ↓</span></td><td>0.0017 <span class="prev">/ 1.27%</span></td><td>13.1M</td><td>0.008%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">HL MR</span><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="214.94" data-chg30="0.07" data-chg2h="0.2" data-chg4h="0.82" data-rsi="69.3" data-adx="33.7" data-dx="45.7" data-atr="0.7463" data-vol="12015119.131180003" data-spread="0.0093" data-funding="6.25e-06"><td><span class="tag stock">股票</span> <b>PLTR</b></td><td>214.94</td><td><span class="up">+0.07%</span></td><td><span class="up">+0.20%</span></td><td><span class="up">+0.82%</span></td><td><span class="prev">68.3</span> · <span class="prev">68.4</span> · <span class="rsi-overbought">69.3 ↑</span></td><td><span class="prev">31.9</span> · <span class="prev">32.8</span> · <span class="">33.7 ↑</span></td><td><span class="prev">46.8</span> · <span class="prev">44.0</span> · <span class="diff-hot-long">45.7 ↑</span></td><td>0.7463 <span class="prev">/ 0.35%</span></td><td>12.0M</td><td>0.009%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">股票</span></td></tr><tr data-price="13.163" data-chg30="-0.03" data-chg2h="-0.74" data-chg4h="0.63" data-rsi="40.2" data-adx="25.5" data-dx="5.7" data-atr="0.1053" data-vol="11905930.2705" data-spread="0.0228" data-funding="5.04145e-05"><td><span class="tag stock">股票</span> <b>IREN</b></td><td>13.16</td><td><span class="down">-0.03%</span></td><td><span class="down">-0.74%</span></td><td><span class="up">+0.63%</span></td><td><span class="prev">42.3</span> · <span class="prev">40.4</span> · <span class="">40.2 ↓</span></td><td><span class="prev">29.0</span> · <span class="prev">27.0</span> · <span class="">25.5 ↓</span></td><td><span class="prev">0.0</span> · <span class="prev">1.1</span> · <span class="down">5.7 ↑</span></td><td>0.1053 <span class="prev">/ 0.80%</span></td><td>11.9M</td><td>0.023%</td><td><span class="up">+0.005%</span></td><td><span class="tag pool">股票</span></td></tr><tr data-price="386.49" data-chg30="-0.01" data-chg2h="-0.32" data-chg4h="0.05" data-rsi="52.6" data-adx="19.8" data-dx="19.9" data-atr="0.9672" data-vol="11294003.97963" data-spread="0.0026" data-funding="4.6585e-06"><td><span class="tag stock">股票</span> <b>TSLA</b></td><td>386.49</td><td><span class="down">-0.01%</span></td><td><span class="down">-0.32%</span></td><td><span class="up">+0.05%</span></td><td><span class="prev">53.7</span> · <span class="prev">52.8</span> · <span class="">52.6 ↓</span></td><td><span class="prev">19.8</span> · <span class="prev">19.8</span> · <span class="">19.8 </span></td><td><span class="prev">20.6</span> · <span class="prev">19.9</span> · <span class="up">19.9 </span></td><td>0.9672 <span class="prev">/ 0.25%</span></td><td>11.3M</td><td>0.003%</td><td><span class="up">+0.000%</span></td><td><span class="tag pool">股票</span></td></tr><tr data-price="8.18" data-chg30="0.76" data-chg2h="0.88" data-chg4h="1.64" data-rsi="74.5" data-adx="36.2" data-dx="48.5" data-atr="0.0784" data-vol="10053857.589200007" data-spread="0.0183" data-funding="8.20673e-05"><td><span class="tag stock">股票</span> <b>PURRDAT</b></td><td>8.18</td><td><span class="up">+0.76%</span></td><td><span class="up">+0.88%</span></td><td><span class="up">+1.64%</span></td><td><span class="prev">72.9</span> · <span class="prev">71.3</span> · <span class="rsi-overbought">74.5 ↑</span></td><td><span class="prev">34.7</span> · <span class="prev">35.2</span> · <span class="">36.2 ↑</span></td><td><span class="prev">45.3</span> · <span class="prev">42.8</span> · <span class="diff-hot-long">48.5 ↑</span></td><td>0.0784 <span class="prev">/ 0.96%</span></td><td>10.1M</td><td>0.018%</td><td><span class="up">+0.008%</span></td><td><span class="tag pool">股票</span></td></tr><tr data-price="4.2041" data-chg30="1.57" data-chg2h="5.71" data-chg4h="11.02" data-rsi="48.2" data-adx="21.7" data-dx="5.5" data-atr="0.2467" data-vol="10009584.060290001" data-spread="0.1046" data-funding="-9.34073e-05"><td><span class="tag hl">HL</span> <b>BANANA</b></td><td>4.20</td><td><span class="up">+1.57%</span></td><td><span class="up">+5.71%</span></td><td><span class="up">+11.02%</span></td><td><span class="prev">40.2</span> · <span class="prev">46.1</span> · <span class="">48.2 ↑</span></td><td><span class="prev">24.0</span> · <span class="prev">22.9</span> · <span class="">21.7 ↓</span></td><td><span class="prev">16.8</span> · <span class="prev">9.8</span> · <span class="down">5.5 ↓</span></td><td>0.2467 <span class="prev">/ 5.97%</span></td><td>10.0M</td><td>0.105%</td><td><span class="down">-0.009%</span></td><td><span class="tag pool">HL MR</span><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="4.9794" data-chg30="0.58" data-chg2h="-0.45" data-chg4h="-0.28" data-rsi="63.8" data-adx="49.2" data-dx="39.4" data-atr="0.0522" data-vol="9807398.461139997" data-spread="0.002" data-funding="1.25e-05"><td><span class="tag hl">HL</span> <b>UNI</b></td><td>4.98</td><td><span class="up">+0.58%</span></td><td><span class="down">-0.45%</span></td><td><span class="down">-0.28%</span></td><td><span class="prev">72.6</span> · <span class="prev">60.9</span> · <span class="">63.8 ↑</span></td><td><span class="prev">50.7</span> · <span class="prev">50.0</span> · <span class="">49.2 ↓</span></td><td><span class="prev">63.9</span> · <span class="prev">40.7</span> · <span class="diff-hot-long">39.4 ↓</span></td><td>0.0522 <span class="prev">/ 1.05%</span></td><td>9.8M</td><td>0.002%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">HL MR</span><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="97.51" data-chg30="0.34" data-chg2h="0.52" data-chg4h="0.89" data-rsi="66.5" data-adx="32.8" data-dx="46.5" data-atr="0.7072" data-vol="9334305.769931" data-spread="0.0175" data-funding="6.25e-06"><td><span class="tag stock">股票</span> <b>COIN</b></td><td>97.51</td><td><span class="up">+0.34%</span></td><td><span class="up">+0.52%</span></td><td><span class="up">+0.89%</span></td><td><span class="prev">63.3</span> · <span class="prev">64.2</span> · <span class="rsi-overbought">66.5 ↑</span></td><td><span class="prev">30.7</span> · <span class="prev">31.7</span> · <span class="">32.8 ↑</span></td><td><span class="prev">39.5</span> · <span class="prev">44.3</span> · <span class="diff-hot-long">46.5 ↑</span></td><td>0.7072 <span class="prev">/ 0.72%</span></td><td>9.3M</td><td>0.018%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">股票</span></td></tr><tr data-price="5.7455" data-chg30="0.69" data-chg2h="0.17" data-chg4h="-0.29" data-rsi="66.2" data-adx="34.4" data-dx="39.5" data-atr="0.0434" data-vol="9262401.688649002" data-spread="0.0017" data-funding="1.25e-05"><td><span class="tag hl">HL</span> <b>AVAX</b></td><td>5.75</td><td><span class="up">+0.69%</span></td><td><span class="up">+0.17%</span></td><td><span class="down">-0.29%</span></td><td><span class="prev">63.3</span> · <span class="prev">62.0</span> · <span class="rsi-overbought">66.2 ↑</span></td><td><span class="prev">34.0</span> · <span class="prev">34.0</span> · <span class="">34.4 ↑</span></td><td><span class="prev">34.7</span> · <span class="prev">34.7</span> · <span class="diff-hot-long">39.5 ↑</span></td><td>0.0434 <span class="prev">/ 0.75%</span></td><td>9.3M</td><td>0.002%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">HL MR</span><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="98.248" data-chg30="0.57" data-chg2h="-0.29" data-chg4h="-1.09" data-rsi="64.7" data-adx="38.5" data-dx="34.5" data-atr="0.9383" data-vol="9180912.732950004" data-spread="0.0061" data-funding="1.25e-05"><td><span class="tag hl">HL</span> <b>AAVE</b></td><td>98.25</td><td><span class="up">+0.57%</span></td><td><span class="down">-0.29%</span></td><td><span class="down">-1.09%</span></td><td><span class="prev">66.8</span> · <span class="prev">61.9</span> · <span class="">64.7 ↑</span></td><td><span class="prev">39.2</span> · <span class="prev">38.9</span> · <span class="">38.5 ↓</span></td><td><span class="prev">45.8</span> · <span class="prev">34.6</span> · <span class="diff-hot-long">34.5 ↓</span></td><td>0.9383 <span class="prev">/ 0.96%</span></td><td>9.2M</td><td>0.006%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">HL MR</span><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="0.12926" data-chg30="0.39" data-chg2h="0.19" data-chg4h="-0.22" data-rsi="65.5" data-adx="40.1" data-dx="49.4" data-atr="0.0011" data-vol="8494198.935379999" data-spread="0.0077" data-funding="1.25e-05"><td><span class="tag hl">HL</span> <b>ADA</b></td><td>0.1293</td><td><span class="up">+0.39%</span></td><td><span class="up">+0.19%</span></td><td><span class="down">-0.22%</span></td><td><span class="prev">67.1</span> · <span class="prev">63.6</span> · <span class="rsi-overbought">65.5 ↑</span></td><td><span class="prev">38.6</span> · <span class="prev">39.4</span> · <span class="">40.1 ↑</span></td><td><span class="prev">50.2</span> · <span class="prev">50.2</span> · <span class="diff-hot-long">49.4 ↓</span></td><td>0.0011 <span class="prev">/ 0.87%</span></td><td>8.5M</td><td>0.008%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">HL MR</span><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="88.414" data-chg30="0.07" data-chg2h="-0.72" data-chg4h="0.69" data-rsi="45.9" data-adx="24.9" data-dx="7.1" data-atr="0.5868" data-vol="8144729.771209997" data-spread="0.017" data-funding="2.59832e-05"><td><span class="tag stock">股票</span> <b>NBIS</b></td><td>88.41</td><td><span class="up">+0.07%</span></td><td><span class="down">-0.72%</span></td><td><span class="up">+0.69%</span></td><td><span class="prev">47.0</span> · <span class="prev">45.1</span> · <span class="">45.9 ↑</span></td><td><span class="prev">27.9</span> · <span class="prev">26.2</span> · <span class="">24.9 ↓</span></td><td><span class="prev">4.1</span> · <span class="prev">3.9</span> · <span class="down">7.1 ↑</span></td><td>0.5868 <span class="prev">/ 0.66%</span></td><td>8.1M</td><td>0.017%</td><td><span class="up">+0.003%</span></td><td><span class="tag pool">股票</span></td></tr><tr data-price="56.552" data-chg30="0.06" data-chg2h="-0.17" data-chg4h="0.64" data-rsi="47.4" data-adx="19.5" data-dx="1.7" data-atr="0.2405" data-vol="8082970.628930001" data-spread="0.0053" data-funding="6.25e-06"><td><span class="tag stock">股票</span> <b>INTC</b></td><td>56.55</td><td><span class="up">+0.06%</span></td><td><span class="down">-0.17%</span></td><td><span class="up">+0.64%</span></td><td><span class="prev">47.2</span> · <span class="prev">46.2</span> · <span class="">47.4 ↑</span></td><td><span class="prev">22.2</span> · <span class="prev">20.8</span> · <span class="">19.5 ↓</span></td><td><span class="prev">1.1</span> · <span class="prev">2.5</span> · <span class="up">1.7 ↓</span></td><td>0.2405 <span class="prev">/ 0.42%</span></td><td>8.1M</td><td>0.005%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">股票</span></td></tr><tr data-price="0.048047" data-chg30="0.54" data-chg2h="0.76" data-chg4h="0.88" data-rsi="70.7" data-adx="35.6" data-dx="49.9" data-atr="0.0004" data-vol="7820527.487192998" data-spread="0.0021" data-funding="1.25e-05"><td><span class="tag hl">HL</span> <b>DOGE</b></td><td>0.0480</td><td><span class="up">+0.54%</span></td><td><span class="up">+0.76%</span></td><td><span class="up">+0.88%</span></td><td><span class="prev">69.1</span> · <span class="prev">67.8</span> · <span class="rsi-overbought">70.7 ↑</span></td><td><span class="prev">33.4</span> · <span class="prev">34.5</span> · <span class="">35.6 ↑</span></td><td><span class="prev">45.6</span> · <span class="prev">48.6</span> · <span class="diff-hot-long">49.9 ↑</span></td><td>0.0004 <span class="prev">/ 0.76%</span></td><td>7.8M</td><td>0.002%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">HL MR</span><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="0.25988" data-chg30="-0.03" data-chg2h="0.79" data-chg4h="-0.43" data-rsi="64.2" data-adx="35.8" data-dx="40.3" data-atr="0.0031" data-vol="7805975.598707004" data-spread="0.0077" data-funding="1.25e-05"><td><span class="tag hl">HL</span> <b>WLD</b></td><td>0.2599</td><td><span class="down">-0.03%</span></td><td><span class="up">+0.79%</span></td><td><span class="down">-0.43%</span></td><td><span class="prev">66.3</span> · <span class="prev">64.4</span> · <span class="">64.2 ↓</span></td><td><span class="prev">35.0</span> · <span class="prev">35.5</span> · <span class="">35.8 ↑</span></td><td><span class="prev">40.4</span> · <span class="prev">41.9</span> · <span class="diff-hot-long">40.3 ↓</span></td><td>0.0031 <span class="prev">/ 1.19%</span></td><td>7.8M</td><td>0.008%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">HL MR</span><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="426.13" data-chg30="0.23" data-chg2h="0.52" data-chg4h="0.76" data-rsi="71.1" data-adx="40.5" data-dx="49.0" data-atr="1.9589" data-vol="7445822.890399997" data-spread="0.0517" data-funding="-5.58083e-05"><td><span class="tag stock">股票</span> <b>NET</b></td><td>426.13</td><td><span class="up">+0.23%</span></td><td><span class="up">+0.52%</span></td><td><span class="up">+0.76%</span></td><td><span class="prev">69.1</span> · <span class="prev">69.2</span> · <span class="rsi-overbought">71.1 ↑</span></td><td><span class="prev">39.4</span> · <span class="prev">39.9</span> · <span class="">40.5 ↑</span></td><td><span class="prev">44.8</span> · <span class="prev">46.2</span> · <span class="diff-hot-long">49.0 ↑</span></td><td>1.96 <span class="prev">/ 0.46%</span></td><td>7.4M</td><td>0.052%</td><td><span class="down">-0.006%</span></td><td><span class="tag pool">股票</span></td></tr><tr data-price="271.0" data-chg30="-0.02" data-chg2h="-0.29" data-chg4h="-0.24" data-rsi="38.2" data-adx="24.9" data-dx="20.3" data-atr="0.4985" data-vol="6345750.44658" data-spread="0.0111" data-funding="-4.0009e-06"><td><span class="tag stock">股票</span> <b>AMZN</b></td><td>271.00</td><td><span class="down">-0.02%</span></td><td><span class="down">-0.29%</span></td><td><span class="down">-0.24%</span></td><td><span class="prev">39.9</span> · <span class="prev">38.8</span> · <span class="">38.2 ↓</span></td><td><span class="prev">25.6</span> · <span class="prev">25.2</span> · <span class="">24.9 ↓</span></td><td><span class="prev">16.4</span> · <span class="prev">20.3</span> · <span class="diff-hot-short">20.3 </span></td><td>0.4985 <span class="prev">/ 0.18%</span></td><td>6.3M</td><td>0.011%</td><td><span class="down">-0.000%</span></td><td><span class="tag pool">股票</span></td></tr><tr data-price="346.85" data-chg30="0.11" data-chg2h="0.18" data-chg4h="1.64" data-rsi="66.3" data-adx="35.0" data-dx="37.0" data-atr="1.1344" data-vol="6306522.766009998" data-spread="0.026" data-funding="6.25e-06"><td><span class="tag stock">股票</span> <b>TSM</b></td><td>346.85</td><td><span class="up">+0.11%</span></td><td><span class="up">+0.18%</span></td><td><span class="up">+1.64%</span></td><td><span class="prev">64.1</span> · <span class="prev">64.8</span> · <span class="rsi-overbought">66.3 ↑</span></td><td><span class="prev">34.3</span> · <span class="prev">34.8</span> · <span class="">35.0 ↑</span></td><td><span class="prev">35.3</span> · <span class="prev">42.2</span> · <span class="diff-hot-long">37.0 ↓</span></td><td>1.13 <span class="prev">/ 0.33%</span></td><td>6.3M</td><td>0.026%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">股票</span></td></tr><tr data-price="0.57115" data-chg30="0.47" data-chg2h="0.74" data-chg4h="0.94" data-rsi="67.1" data-adx="32.0" data-dx="41.4" data-atr="0.0057" data-vol="6237282.852334998" data-spread="0.0018" data-funding="1.14951e-05"><td><span class="tag hl">HL</span> <b>SUI</b></td><td>0.5712</td><td><span class="up">+0.47%</span></td><td><span class="up">+0.74%</span></td><td><span class="up">+0.94%</span></td><td><span class="prev">68.2</span> · <span class="prev">65.1</span> · <span class="rsi-overbought">67.1 ↑</span></td><td><span class="prev">30.5</span> · <span class="prev">31.3</span> · <span class="">32.0 ↑</span></td><td><span class="prev">38.4</span> · <span class="prev">41.4</span> · <span class="diff-hot-long">41.4 </span></td><td>0.0057 <span class="prev">/ 0.98%</span></td><td>6.2M</td><td>0.002%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">HL MR</span><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="54.084" data-chg30="0.08" data-chg2h="-0.62" data-chg4h="0.77" data-rsi="45.9" data-adx="29.2" data-dx="6.5" data-atr="0.3372" data-vol="5260581.670250003" data-spread="0.0129" data-funding="-1.39326e-05"><td><span class="tag stock">股票</span> <b>CRWV</b></td><td>54.08</td><td><span class="up">+0.08%</span></td><td><span class="down">-0.62%</span></td><td><span class="up">+0.77%</span></td><td><span class="prev">45.1</span> · <span class="prev">44.9</span> · <span class="">45.9 ↑</span></td><td><span class="prev">32.8</span> · <span class="prev">30.9</span> · <span class="">29.2 ↓</span></td><td><span class="prev">3.7</span> · <span class="prev">6.5</span> · <span class="up">6.5 </span></td><td>0.3372 <span class="prev">/ 0.62%</span></td><td>5.3M</td><td>0.013%</td><td><span class="down">-0.001%</span></td><td><span class="tag pool">股票</span></td></tr><tr data-price="478.04" data-chg30="0.52" data-chg2h="0.95" data-chg4h="1.39" data-rsi="74.8" data-adx="43.8" data-dx="64.4" data-atr="2.8909" data-vol="4625211.03793" data-spread="0.0021" data-funding="1.25e-05"><td><span class="tag hl">HL</span> <b>BNB</b></td><td>478.04</td><td><span class="up">+0.52%</span></td><td><span class="up">+0.95%</span></td><td><span class="up">+1.39%</span></td><td><span class="prev">75.4</span> · <span class="prev">72.0</span> · <span class="rsi-overbought">74.8 ↑</span></td><td><span class="prev">40.6</span> · <span class="prev">42.2</span> · <span class="">43.8 ↑</span></td><td><span class="prev">62.2</span> · <span class="prev">63.2</span> · <span class="diff-hot-long">64.4 ↑</span></td><td>2.89 <span class="prev">/ 0.60%</span></td><td>4.6M</td><td>0.002%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="472.79" data-chg30="-0.02" data-chg2h="-0.34" data-chg4h="0.5" data-rsi="46.8" data-adx="14.8" data-dx="3.9" data-atr="1.9777" data-vol="4464560.173769999" data-spread="0.0106" data-funding="6.25e-06"><td><span class="tag stock">股票</span> <b>AMD</b></td><td>472.79</td><td><span class="down">-0.02%</span></td><td><span class="down">-0.34%</span></td><td><span class="up">+0.50%</span></td><td><span class="prev">48.1</span> · <span class="prev">47.1</span> · <span class="">46.8 ↓</span></td><td><span class="prev">16.3</span> · <span class="prev">15.6</span> · <span class="">14.8 ↓</span></td><td><span class="prev">4.8</span> · <span class="prev">6.6</span> · <span class="up">3.9 ↓</span></td><td>1.98 <span class="prev">/ 0.42%</span></td><td>4.5M</td><td>0.011%</td><td><span class="up">+0.001%</span></td><td><span class="dim">—</span></td></tr><tr data-price="276.59" data-chg30="-0.01" data-chg2h="0.13" data-chg4h="0.59" data-rsi="59.9" data-adx="20.4" data-dx="16.2" data-atr="1.4054" data-vol="4430738.040799999" data-spread="0.0289" data-funding="-5.09419e-05"><td><span class="tag stock">股票</span> <b>CRWD</b></td><td>276.59</td><td><span class="down">-0.01%</span></td><td><span class="up">+0.13%</span></td><td><span class="up">+0.59%</span></td><td><span class="prev">60.4</span> · <span class="prev">60.1</span> · <span class="">59.9 ↓</span></td><td><span class="prev">21.0</span> · <span class="prev">20.7</span> · <span class="">20.4 ↓</span></td><td><span class="prev">17.0</span> · <span class="prev">17.0</span> · <span class="up">16.2 ↓</span></td><td>1.41 <span class="prev">/ 0.51%</span></td><td>4.4M</td><td>0.029%</td><td><span class="down">-0.005%</span></td><td><span class="dim">—</span></td></tr><tr data-price="0.12105" data-chg30="0.95" data-chg2h="-0.02" data-chg4h="2.77" data-rsi="62.2" data-adx="17.9" data-dx="17.6" data-atr="0.0017" data-vol="4048625.1231" data-spread="0.0248" data-funding="1.25e-05"><td><span class="tag hl">HL</span> <b>ALGO</b></td><td>0.1211</td><td><span class="up">+0.95%</span></td><td><span class="down">-0.02%</span></td><td><span class="up">+2.77%</span></td><td><span class="prev">54.0</span> · <span class="prev">58.4</span> · <span class="">62.2 ↑</span></td><td><span class="prev">18.9</span> · <span class="prev">18.0</span> · <span class="">17.9 ↓</span></td><td><span class="prev">11.3</span> · <span class="prev">5.8</span> · <span class="up">17.6 ↑</span></td><td>0.0017 <span class="prev">/ 1.40%</span></td><td>4.0M</td><td>0.025%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">趋势</span><span class="tag pool">捕鱼</span></td></tr><tr data-price="262.43" data-chg30="-0.1" data-chg2h="-0.23" data-chg4h="0.67" data-rsi="66.3" data-adx="54.8" data-dx="57.0" data-atr="1.0965" data-vol="3845357.6925999983" data-spread="0.0267" data-funding="6.25e-06"><td><span class="tag stock">股票</span> <b>MRNA</b></td><td>262.43</td><td><span class="down">-0.10%</span></td><td><span class="down">-0.23%</span></td><td><span class="up">+0.67%</span></td><td><span class="prev">69.6</span> · <span class="prev">68.6</span> · <span class="rsi-overbought">66.3 ↓</span></td><td><span class="prev">54.5</span> · <span class="prev">54.7</span> · <span class="">54.8 ↑</span></td><td><span class="prev">66.1</span> · <span class="prev">57.0</span> · <span class="diff-hot-long">57.0 </span></td><td>1.10 <span class="prev">/ 0.42%</span></td><td>3.8M</td><td>0.027%</td><td><span class="up">+0.001%</span></td><td><span class="dim">—</span></td></tr><tr data-price="7.8108" data-chg30="0.32" data-chg2h="-0.11" data-chg4h="-0.25" data-rsi="67.2" data-adx="37.3" data-dx="48.0" data-atr="0.068" data-vol="3803760.90337" data-spread="0.0013" data-funding="1.25e-05"><td><span class="tag hl">HL</span> <b>LINK</b></td><td>7.81</td><td><span class="up">+0.32%</span></td><td><span class="down">-0.11%</span></td><td><span class="down">-0.25%</span></td><td><span class="prev">69.1</span> · <span class="prev">65.6</span> · <span class="rsi-overbought">67.2 ↑</span></td><td><span class="prev">35.6</span> · <span class="prev">36.5</span> · <span class="">37.3 ↑</span></td><td><span class="prev">48.0</span> · <span class="prev">48.5</span> · <span class="diff-hot-long">48.0 ↓</span></td><td>0.0680 <span class="prev">/ 0.87%</span></td><td>3.8M</td><td>0.001%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">捕鱼</span></td></tr><tr data-price="0.009422" data-chg30="0.19" data-chg2h="1.52" data-chg4h="-0.5" data-rsi="61.7" data-adx="32.1" data-dx="42.7" data-atr="0.0001" data-vol="3563138.6886860006" data-spread="0.0318" data-funding="1.25e-05"><td><span class="tag hl">HL</span> <b>MON</b></td><td>0.0094</td><td><span class="up">+0.19%</span></td><td><span class="up">+1.52%</span></td><td><span class="down">-0.50%</span></td><td><span class="prev">54.5</span> · <span class="prev">60.9</span> · <span class="">61.7 ↑</span></td><td><span class="prev">30.6</span> · <span class="prev">31.3</span> · <span class="">32.1 ↑</span></td><td><span class="prev">29.2</span> · <span class="prev">39.4</span> · <span class="diff-hot-long">42.7 ↑</span></td><td>0.0001 <span class="prev">/ 1.44%</span></td><td>3.6M</td><td>0.032%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">捕鱼</span></td></tr><tr data-price="14.634" data-chg30="0.1" data-chg2h="0.08" data-chg4h="0.72" data-rsi="63.8" data-adx="47.4" data-dx="23.8" data-atr="0.1087" data-vol="3491952.0929" data-spread="0.0888" data-funding="5.51607e-05"><td><span class="tag stock">股票</span> <b>BB</b></td><td>14.63</td><td><span class="up">+0.10%</span></td><td><span class="up">+0.08%</span></td><td><span class="up">+0.72%</span></td><td><span class="prev">66.1</span> · <span class="prev">63.2</span> · <span class="">63.8 ↑</span></td><td><span class="prev">49.8</span> · <span class="prev">49.2</span> · <span class="">47.4 ↓</span></td><td><span class="prev">53.0</span> · <span class="prev">42.0</span> · <span class="diff-hot-long">23.8 ↓</span></td><td>0.1087 <span class="prev">/ 0.74%</span></td><td>3.5M</td><td>0.089%</td><td><span class="up">+0.006%</span></td><td><span class="dim">—</span></td></tr><tr data-price="1432.5" data-chg30="0.13" data-chg2h="-0.38" data-chg4h="4.47" data-rsi="75.6" data-adx="29.6" data-dx="62.6" data-atr="8.6283" data-vol="3436326.3863199996" data-spread="0.0349" data-funding="-3.9398e-05"><td><span class="tag stock">股票</span> <b>PLATINUM</b></td><td>1,432</td><td><span class="up">+0.13%</span></td><td><span class="down">-0.38%</span></td><td><span class="up">+4.47%</span></td><td><span class="prev">74.3</span> · <span class="prev">75.0</span> · <span class="rsi-overbought">75.6 ↑</span></td><td><span class="prev">24.4</span> · <span class="prev">27.1</span> · <span class="">29.6 ↑</span></td><td><span class="prev">61.8</span> · <span class="prev">62.3</span> · <span class="diff-hot-long">62.6 ↑</span></td><td>8.63 <span class="prev">/ 0.60%</span></td><td>3.4M</td><td>0.035%</td><td><span class="down">-0.004%</span></td><td><span class="dim">—</span></td></tr><tr data-price="209.47" data-chg30="0.12" data-chg2h="-0.38" data-chg4h="0.52" data-rsi="52.3" data-adx="19.5" data-dx="24.0" data-atr="1.0405" data-vol="3304998.7718" data-spread="0.0095" data-funding="6.25e-06"><td><span class="tag stock">股票</span> <b>BE</b></td><td>209.47</td><td><span class="up">+0.12%</span></td><td><span class="down">-0.38%</span></td><td><span class="up">+0.52%</span></td><td><span class="prev">52.2</span> · <span class="prev">50.8</span> · <span class="">52.3 ↑</span></td><td><span class="prev">18.8</span> · <span class="prev">19.2</span> · <span class="">19.5 ↑</span></td><td><span class="prev">27.9</span> · <span class="prev">24.0</span> · <span class="diff-hot-long">24.0 </span></td><td>1.04 <span class="prev">/ 0.50%</span></td><td>3.3M</td><td>0.009%</td><td><span class="up">+0.001%</span></td><td><span class="dim">—</span></td></tr><tr data-price="41.379" data-chg30="0.46" data-chg2h="0.86" data-chg4h="1.07" data-rsi="68.5" data-adx="36.7" data-dx="47.7" data-atr="0.3115" data-vol="3269082.395809999" data-spread="0.0024" data-funding="1.25e-05"><td><span class="tag hl">HL</span> <b>LTC</b></td><td>41.38</td><td><span class="up">+0.46%</span></td><td><span class="up">+0.86%</span></td><td><span class="up">+1.07%</span></td><td><span class="prev">62.3</span> · <span class="prev">66.1</span> · <span class="rsi-overbought">68.5 ↑</span></td><td><span class="prev">35.3</span> · <span class="prev">35.9</span> · <span class="">36.7 ↑</span></td><td><span class="prev">37.4</span> · <span class="prev">43.9</span> · <span class="diff-hot-long">47.7 ↑</span></td><td>0.3115 <span class="prev">/ 0.75%</span></td><td>3.3M</td><td>0.002%</td><td><span class="up">+0.001%</span></td><td><span class="tag pool">捕鱼</span></td></tr><tr data-price="530.29" data-chg30="-0.04" data-chg2h="-0.07" data-chg4h="0.4" data-rsi="60.6" data-adx="21.5" data-dx="18.7" data-atr="2.2395" data-vol="3205924.5864999997" data-spread="0.0396" data-funding="-4.39243e-05"><td><span class="tag stock">股票</span> <b>PANW</b></td><td>530.29</td><td><span class="down">-0.04%</span></td><td><span class="down">-0.07%</span></td><td><span class="up">+0.40%</span></td><td><span class="prev">64.4</span> · <span class="prev">61.4</span> · <span class="">60.6 ↓</span></td><td><span class="prev">21.8</span> · <span class="prev">21.7</span> · <span class="">21.5 ↓</span></td><td><span class="prev">29.6</span> · <span class="prev">20.7</span> · <span class="up">18.7 ↓</span></td><td>2.24 <span class="prev">/ 0.42%</span></td><td>3.2M</td><td>0.040%</td><td><span class="down">-0.004%</span></td><td><span class="dim">—</span></td></tr><tr data-price="12.256" data-chg30="0.07" data-chg2h="-0.19" data-chg4h="0.0" data-rsi="40.6" data-adx="21.2" data-dx="14.3" data-atr="0.0423" data-vol="3074504.53994" data-spread="0.049" data-funding="1.05727e-05"><td><span class="tag stock">股票</span> <b>HIMS</b></td><td>12.26</td><td><span class="up">+0.07%</span></td><td><span class="down">-0.19%</span></td><td><span class="dim">0.00%</span></td><td><span class="prev">39.3</span> · <span class="prev">39.0</span> · <span class="">40.6 ↑</span></td><td><span class="prev">22.0</span> · <span class="prev">21.7</span> · <span class="">21.2 ↓</span></td><td><span class="prev">16.5</span> · <span class="prev">18.6</span> · <span class="down">14.3 ↓</span></td><td>0.0423 <span class="prev">/ 0.35%</span></td><td>3.1M</td><td>0.049%</td><td><span class="up">+0.001%</span></td><td><span class="dim">—</span></td></tr>
+    </tbody>
   </table>
-  <div style="margin-top:10px;color:var(--dim);font-size:11px">Acct2: 空仓待机 · USDC Spot $1,071.28 · HYPE冷却中(至15:02 UTC) · RSI/BB未达极值</div>
+  <div class="footer">MOM 行情看板 · 白橙主题 · 30分钟刷新 · 数据源 HL info API / 币安 fapi</div>
 </div>
-</div>
-
-<!-- ═══════════════════════════════════════════════════════ SECTION 3: EQUITY -->
-<div class="section">
-<div class="section-title">📈 净值曲线 (近14天)</div>
-<div class="grid2">
-  <div class="card">
-    <div style="color:var(--dim);font-size:11px;margin-bottom:8px">Acct1 趋势跟踪 — 净值走势 (起始~$379 → $896)</div>
-    <div class="chart-wrap"><canvas id="chart1"></canvas></div>
-  </div>
-  <div class="card">
-    <div style="color:var(--dim);font-size:11px;margin-bottom:8px">Acct2 均值回归 — Spot USDC余额走势 (基准~$1138)</div>
-    <div class="chart-wrap"><canvas id="chart2"></canvas></div>
-  </div>
-</div>
-</div>
-
-<!-- ═══════════════════════════════════════════════════════ SECTION 4: RULES A1 -->
-<div class="section">
-  <div class="section-title">📋 Acct1 策略规则全览 <span class="ver">v4.6</span></div>
-<div class="grid2">
-  <div>
-    <div class="rule-block green">
-      <h4>▲ 入场信号 (必须同时满足所有条件)</h4>
-      <ul>
-        <li>连续2根4h K线同向，<strong>二者涨跌幅之和 ≥ 2%</strong>（v4.5改动：不再要求每根单独≥2%，只要方向相同且总和≥2%即触发）</li>
-        <li>示例：+0.8% + +1.4% = +2.2% ✅ 有效做多信号</li>
-        <li>示例：+0.5% + +0.8% = +1.3% ❌ 不足2%，跳过</li>
-        <li>示例：+2.5% + -0.3% ❌ 方向不同，无效</li>
-        <li>补漏检查：同时检查倒数第3+第2根K线（fully completed pair），防止forming candle盲区</li>
-        <li>EMA20趋势过滤：做多要求当前价格 > EMA20（上行趋势）</li>
-        <li>EMA20趋势过滤：做空要求当前价格 &lt; EMA20（下行趋势）</li>
-        <li>防追高：前4根K线累计涨跌幅超过MAX_CUMULATIVE则跳过（不追极度拉伸行情）</li>
-        <li>黑名单排除：XPL / CRV / ENA / AR / ONDO（历史亏损过大已永久屏蔽）</li>
-        <li><strong>冷却期过滤(v4.6)：</strong>exchange止损触发后冷却4h不重入（幽灵仓位Bug修复）</li>
-        <li>持仓上限：最多同时持有8个仓位</li>
-        <li>已持有该币种则跳过（不加仓）</li>
-      </ul>
-    </div>
-    <div class="rule-block blue">
-      <h4>📌 开仓执行</h4>
-      <ul>
-        <li>每笔保证金固定 $100</li>
-        <li>杠杆：根据该币种最大可用杠杆自动选择 (通常3x-10x)</li>
-        <li>开仓同时立即挂Exchange Trigger止损单：价格到达 entry × 0.97 (LONG) 或 entry × 1.03 (SHORT) 时触发</li>
-        <li>止损单为Exchange执行，无轮询延迟，实时保护</li>
-      </ul>
-    </div>
-  </div>
-  <div>
-    <div class="rule-block red">
-      <h4>⛔ 初始止损 (第一优先级)</h4>
-      <ul>
-        <li>开仓时立即在交易所挂trigger止损单</li>
-        <li>LONG止损：price ≤ entry × (1 - 3%) = entry × 0.97</li>
-        <li>SHORT止损：price ≥ entry × (1 + 3%) = entry × 1.03</li>
-        <li>触发后交易所自动全额平仓，bot不参与</li>
-        <li>Backup轮询：-4% 时bot再次确认（防极端情况下trigger单未触发）</li>
-      </ul>
-    </div>
-    <div class="rule-block yellow">
-      <h4>🔄 追踪止损 (盈利>=2%后激活)</h4>
-      <ul>
-        <li>激活条件：原始价格涨跌幅(非杠杆) ≥ 2%</li>
-        <li>即 LONG: current_price ≥ entry × 1.02 / SHORT: current_price ≤ entry × 0.98</li>
-        <li>激活后：止损改为 peak_price × 0.97（峰值回撤3%触发）</li>
-        <li>每2h扫描一次，重新更新止损挂单位置（取消旧单→挂新单）</li>
-        <li>至少移动0.3%才重挂（避免频繁API调用）</li>
-      </ul>
-    </div>
-    <div class="rule-block purple">
-      <h4>💰 分批出场 (轮询补充)</h4>
-      <ul>
-        <li>峰值回撤2% 且 浮盈>0 且 未部分平仓 → 平仓2/3（轮询执行）</li>
-        <li>峰值回撤5% 且 浮盈>0 → 全部平仓（轮询执行，含已部分平仓的剩余1/3）</li>
-        <li>剩余1/3的出场：峰值回撤5%全平，或Exchange止损单触发</li>
-        <li>横盘退出：持仓48h且浮盈&lt;5% → 全平（防止资金被锁死）</li>
-      </ul>
-    </div>
-  </div>
-</div>
-</div>
-
-<!-- ═══════════════════════════════════════════════════════ SECTION 5: RULES A2 -->
-<div class="section">
-<div class="section-title">📋 Acct2 策略规则全览 <span class="ver">v5.6</span></div>
-<div class="grid2">
-  <div>
-    <div class="rule-block green">
-      <h4>▲ 入场信号 (必须全部满足)</h4>
-      <ul>
-        <li><strong>第一关: ATR过滤</strong> — 1h 14期 ATR% &lt; 2.0%（市场震荡才允许开仓）</li>
-        <li>ATR% = 14根1h K线平均True Range / 当前价格 × 100</li>
-        <li>ATR% > 2% 说明市场趋势/高波动，均值回归无效，直接跳过该币</li>
-        <li><strong>第二关: BB触碰</strong> — 价格到达布林带极端位置</li>
-        <li>做多：当前价格 ≤ BB下轨（Bollinger Band lower, 20期2σ）</li>
-        <li>做空：当前价格 ≥ BB上轨（Bollinger Band upper, 20期2σ）</li>
-        <li><strong>第三关: RSI确认</strong> — 极端超买/超卖</li>
-        <li>做多：RSI(14, 1h) &lt; 30（超卖区）</li>
-        <li>做空：RSI(14, 1h) &gt; 70（超买区）（v5.6: 从80降回70）</li>
-        <li>冷却期：同一代币止损后2h内不重新开仓</li>
-        <li>最大持仓：8个</li>
-      </ul>
-    </div>
-    <div class="rule-block blue">
-      <h4>📌 开仓执行</h4>
-      <ul>
-        <li>每笔保证金 $100</li>
-        <li>杠杆：根据可用杠杆自动选择</li>
-        <li>开仓同时挂Exchange Trigger止损单 (-3%)</li>
-        <li>记录入场时的BB中轨、上轨、下轨值</li>
-      </ul>
-    </div>
-  </div>
-  <div>
-    <div class="rule-block red">
-      <h4>⛔ 止损</h4>
-      <ul>
-        <li>Exchange Trigger止损单：-3%（开仓时立即挂单）</li>
-        <li>LONG止损：price ≤ entry × 0.97</li>
-        <li>SHORT止损：price ≥ entry × 1.03</li>
-        <li>Backup轮询：-4% 时bot再确认</li>
-      </ul>
-    </div>
-    <div class="rule-block yellow">
-      <h4>💰 分批止盈 (两步出场)</h4>
-      <ul>
-        <li><strong>第1批 50%：</strong>价格回到BB中轨时平仓一半</li>
-        <li>LONG: current_price ≥ BB中轨 (20期均线) → 平50%</li>
-        <li>SHORT: current_price ≤ BB中轨 → 平50%</li>
-        <li><strong>第2批 50%：</strong>剩余持仓，三个条件谁先触发谁执行</li>
-        <li>条件A: 价格到达对侧BB轨道（LONG: ≥BB上轨; SHORT: ≤BB下轨）</li>
-        <li>条件B: RSI从半仓后的峰/谷值反转5点以上且浮盈>0</li>
-        <li>条件C: 持仓满48h（强制时间止盈，不论盈亏）</li>
-      </ul>
-    </div>
-    <div class="rule-block purple">
-      <h4>🔬 ATR过滤 — 详解</h4>
-      <ul>
-        <li>当前市场全部代币ATR%均&lt;2%（市场偏震荡）</li>
-        <li>当前0信号原因：市场整体RSI偏高(BTC 73 / SOL 67)，无超卖代币</li>
-        <li>ATR过滤能拦截急跌/急涨，但拦不住缓慢单边趋势（10-24教训）</li>
-        <li>SKHYNIX不会触发：SKHYX是Spot现货代币，无Perp合约，不在扫描池</li>
-      </ul>
-    </div>
-  </div>
-</div>
-</div>
-
-<!-- ═══════════════════════════════════════════════════════ SECTION 6: TRADES A1 -->
-<div class="section">
-<div class="section-title">📈 Acct1 近期交易记录（含平仓原因）</div>
-<div class="note-box">
-  🔄 绿色 = 追踪止损触发（盈利后价格回撤到止损位） | 🛑 红色 = 初始止损(-3%) | 相同颜色规则贯穿全表
-</div>
-<div class="card" style="overflow-x:auto">
-<table>
-<tr><th>平仓时间(SGT)</th><th>代币</th><th>方向</th><th>入场价</th><th>平仓价</th><th>净盈亏</th><th>平仓原因（全量）</th></tr>
-<tr><td>10-29 09:59</td><td><strong>HYPE</strong></td><td><span class="badge long">LONG</span></td><td>$81.13</td><td>~$78.7</td><td class="pnl-">-$29.79</td><td class="reason-sl">🛑 初始止损(-3%) — 价格下跌3%触发exchange stop order</td></tr>
-<tr><td>10-29 ~02:00</td><td><strong>INJ</strong></td><td><span class="badge long">LONG</span></td><td>$7.928</td><td>~$8.10</td><td class="pnl+">+$5.76</td><td class="reason-trail">🔄 追踪止损触发 — 价格升至peak后回撤3%，exchange stop触发</td></tr>
-<tr><td>10-28 12:00</td><td><strong>kPEPE</strong></td><td><span class="badge long">LONG</span></td><td>$0.004539</td><td>~$0.00505</td><td class="pnl+">+$93.79</td><td class="reason-trail">🔄 追踪止损触发 — peak大幅拉升后回撤3%，锁定暴利 (持仓~30h)</td></tr>
-<tr><td>10-26 23:11</td><td><strong>COMP</strong></td><td><span class="badge short">SHORT</span></td><td>$21.19</td><td>$21.26</td><td class="pnl-">-$1.0</td><td class="reason-trail">🔄 追踪止损触发(反向) — 价格跌至20.63(+2.5%)后反弹至止损位</td></tr>
-<tr><td>10-26 17:30</td><td><strong>STRK</strong></td><td><span class="badge short">SHORT</span></td><td>$0.04665</td><td>$0.04607</td><td class="pnl+">+$3.7</td><td class="reason-trail">🔄 追踪止损触发 — peak $0.04489(+3.2%)后反弹至追踪止损位</td></tr>
-<tr><td>10-24 06:00</td><td><strong>kPEPE</strong></td><td><span class="badge long">LONG</span></td><td>$0.00461</td><td>$0.00465</td><td class="pnl+">+$9.8</td><td class="reason-trail">🔄 追踪止损触发 — peak+6.8%后回撤5.6%，分批触发退出</td></tr>
-<tr><td>10-23 10:50</td><td><strong>PUMP</strong></td><td><span class="badge short">SHORT</span></td><td>$0.00457</td><td>$0.00467</td><td class="pnl-">-$21.5</td><td class="reason-sl">🛑 初始止损(-3%) — 价格反向上涨超3%，exchange stop触发</td></tr>
-<tr><td>10-22 18:05</td><td><strong>UNI</strong></td><td><span class="badge short">SHORT</span></td><td>$7.297</td><td>$7.103</td><td class="pnl+">+$26.7</td><td class="reason-trail">🔄 追踪止损触发 — 持仓7h，跌幅-3.8%后反弹触发</td></tr>
-<tr><td>10-22 18:05</td><td><strong>ZRO</strong></td><td><span class="badge short">SHORT</span></td><td>$1.952</td><td>$1.862</td><td class="pnl+">+$13.8</td><td class="reason-trail">🔄 追踪止损触发</td></tr>
-<tr><td>10-22 18:05</td><td><strong>AVAX</strong></td><td><span class="badge short">SHORT</span></td><td>$9.366</td><td>$9.248</td><td class="pnl+">+$12.5</td><td class="reason-trail">🔄 追踪止损触发</td></tr>
-<tr><td>10-22 18:05</td><td><strong>WLD</strong></td><td><span class="badge short">SHORT</span></td><td>$0.5447</td><td>$0.5483</td><td class="pnl-">-$6.6</td><td class="reason-trail">🔄 追踪止损触发(反向亏损) — 信号方向对但price未继续跌，止损位即触发</td></tr>
-<tr><td>10-22 18:05</td><td><strong>STRK</strong></td><td><span class="badge short">SHORT</span></td><td>$0.0561</td><td>$0.0556</td><td class="pnl+">+$2.9</td><td class="reason-trail">🔄 追踪止损触发</td></tr>
-<tr><td>10-22 09:40</td><td><strong>PUMP</strong></td><td><span class="badge long">LONG</span></td><td>~$0.004</td><td>$0.00511</td><td class="pnl+">+$61.8</td><td class="reason-trail">🔄 追踪止损触发 — 持仓~48h大幅拉升后回撤</td></tr>
-<tr><td>10-22 09:40</td><td><strong>XMR</strong></td><td><span class="badge long">LONG</span></td><td>$625.8</td><td>$616.7</td><td class="pnl-">-$4.4</td><td class="reason-sl">🛑 初始止损(-3%) — 开仓后快速下跌</td></tr>
-<tr><td>10-22 06:50</td><td><strong>LIT</strong></td><td><span class="badge long">LONG</span></td><td>~$2.80</td><td>$3.875</td><td class="pnl+">+$48.0</td><td class="reason-trail">🔄 追踪止损触发 — 持仓~72h大涨+38%后高位回撤触发</td></tr>
-<tr><td>10-22 06:49</td><td><strong>ZEC</strong></td><td><span class="badge long">LONG</span></td><td>~$1242</td><td>$1342</td><td class="pnl+">+$97.7</td><td class="reason-trail">🔄 追踪止损触发 — 持仓~72h大涨+8%后高位回撤触发</td></tr>
-<tr><td>10-22 06:50</td><td><strong>XPL</strong></td><td><span class="badge long">LONG</span></td><td>$0.0843</td><td>$0.0828</td><td class="pnl-">-$17.2</td><td class="reason-sl">🛑 初始止损(-3%)（已列入黑名单，后续不再交易）</td></tr>
-<tr><td>10-22 06:49</td><td><strong>WLD</strong></td><td><span class="badge long">LONG</span></td><td>~$0.58</td><td>$0.578</td><td class="pnl-">-$0.1</td><td class="reason-sl">🛑 初始止损(≈-0%) — 开仓后几乎无波动触发</td></tr>
-<tr><td>10-21 13:00</td><td><strong>INJ</strong></td><td><span class="badge long">LONG</span></td><td>$9.22</td><td>$8.81</td><td class="pnl-">-$13.1</td><td class="reason-sl">🛑 初始止损(-3%) — 3h内急跌-4.4%</td></tr>
-</table>
-</div>
-</div>
-
-<!-- ═══════════════════════════════════════════════════════ SECTION 7: TRADES A2 -->
-<div class="section">
-<div class="section-title">🔄 Acct2 近期交易记录（含平仓原因）</div>
-<div class="note-box">
-  💰 蓝色 = 止盈出场（BB中轨/RSI反转/时间止盈）| 🛑 红色 = 初始止损(-3%)
-</div>
-<div class="card" style="overflow-x:auto">
-<table>
-<tr><th>平仓时间(SGT)</th><th>代币</th><th>方向</th><th>净盈亏</th><th>平仓原因（全量）</th></tr>
-<tr><td>10-29 07:01</td><td><strong>ENA</strong></td><td><span class="badge long">LONG</span></td><td class="pnl+">+$74.56</td><td class="reason-tp">💰 分批止盈：第1批50% BB中轨止盈(10-29 04:01)，第2批50% RSI反转止盈(10-29 07:01)。入场~$0.195，BB中轨回归确认均值回归成立</td></tr>
-<tr><td>10-28 11:38</td><td><strong>kPEPE</strong></td><td><span class="badge short">SHORT</span></td><td class="pnl-">-$17.69</td><td class="reason-sl">🛑 初始止损(-3%) — kPEPE价格上涨至$0.005触发exchange stop order，开仓价$0.00491</td></tr>
-<tr><td>10-25 17:01</td><td><strong>FARTCOIN</strong></td><td><span class="badge long">LONG</span></td><td class="pnl+">+$29.5</td><td class="reason-tp">💰 分批止盈：第1批+$23.7(BB中轨)，第2批+$5.7(RSI反转)（10-24另一批FARTCOIN-$38已止损）</td></tr>
-<tr><td>10-25 16:01</td><td><strong>UNI</strong></td><td><span class="badge long">LONG</span></td><td class="pnl+">+$25.8</td><td class="reason-tp">💰 分批止盈：第1批50% BB中轨(10-25 07:01)+$14.5，第2批50% RSI反转(10-25 16:01)+$11.3</td></tr>
-<tr><td>10-25 16:01</td><td><strong>SOL</strong></td><td><span class="badge long">LONG</span></td><td class="pnl+">+$17.2</td><td class="reason-tp">💰 分批止盈：第1批50% BB中轨+$8.6，第2批50% RSI反转+$8.6</td></tr>
-<tr><td>10-24 23:19</td><td><strong>SUI</strong></td><td><span class="badge long">LONG</span></td><td class="pnl-">-$39.3</td><td class="reason-sl">🛑 初始止损(-3%) — 10-24大跌日，市场缓慢单边下跌，ATR过滤未拦截(ATR~1.5%&lt;2%阈值)</td></tr>
-<tr><td>10-24 23:19</td><td><strong>XRP</strong></td><td><span class="badge long">LONG</span></td><td class="pnl-">-$25.0</td><td class="reason-sl">🛑 初始止损(-3%) — 10-24大跌日，同批次止损</td></tr>
-<tr><td>10-24 23:19</td><td><strong>DOGE</strong></td><td><span class="badge long">LONG</span></td><td class="pnl-">-$16.5</td><td class="reason-sl">🛑 初始止损(-3%) — 10-24大跌日，同批次止损</td></tr>
-<tr><td>10-24 23:19</td><td><strong>LIT</strong></td><td><span class="badge long">LONG</span></td><td class="pnl-">-$14.5</td><td class="reason-sl">🛑 初始止损(-3%) — 10-24大跌日，同批次止损</td></tr>
-<tr><td>10-24 20:01</td><td><strong>STRK</strong></td><td><span class="badge long">LONG</span></td><td class="pnl-">-$21.1</td><td class="reason-sl">🛑 初始止损(-3%) — 10-24大跌，均值回归策略在单边下跌中失效</td></tr>
-<tr><td>10-23 (split)</td><td><strong>kPEPE</strong></td><td><span class="badge short">SHORT</span></td><td class="pnl+">+$53.2</td><td class="reason-tp">💰 分批止盈：第1批50% BB中轨止盈(10-23 20:01)+$21.7，第2批50% BB下轨止盈(10-24 04:01)+$31.5</td></tr>
-<tr><td>10-22 18:07</td><td><strong>INJ</strong></td><td><span class="badge long">LONG</span></td><td class="pnl-">-$4.9</td><td class="reason-sl">🛑 初始止损(-3%) — 买入后价格继续下跌，未形成均值回归</td></tr>
-<tr><td>10-22 10:01</td><td><strong>BTC</strong></td><td><span class="badge short">SHORT</span></td><td class="pnl+">+$15.4</td><td class="reason-tp">💰 分批止盈：BB中轨止盈 + RSI从高位回落</td></tr>
-</table>
-</div>
-</div>
-
-<!-- ═══════════════════════════════════════════════════════ SECTION 8: ATR -->
-<div class="section">
-<div class="section-title">🔬 ATR过滤解析</div>
-<div class="grid2">
-  <div class="card">
-    <h3 style="color:var(--blue);margin-bottom:10px;font-size:13px">原理</h3>
-    <p style="color:var(--dim);font-size:12px;line-height:1.8">
-      ATR% = 14根1h K线的平均波幅 / 当前价格 × 100<br><br>
-      <span style="color:var(--green)">ATR% &lt; 2% → 市场震荡，均值回归有效，允许开仓</span><br>
-      <span style="color:var(--red)">ATR% ≥ 2% → 市场趋势/高波动，直接跳过</span><br><br>
-      True Range = max(H-L, |H-PrevClose|, |L-PrevClose|)<br>
-      ATR = mean(TR[-14:])
-    </p>
-    <div class="warn-box">
-      ⚠️ ATR盲点：只能拦截急涨急跌，无法识别"温水煮青蛙"型缓慢单边趋势。10-24大跌日每小时跌幅约-1.5%，ATR%≈1.5%，未被拦截，导致集中止损。
-    </div>
-  </div>
-  <div class="card">
-    <h3 style="color:var(--blue);margin-bottom:10px;font-size:13px">当前市场ATR (2026-10-29)</h3>
-    <table>
-      <tr><th>代币</th><th>ATR%</th><th>状态</th><th>备注</th></tr>
-      <tr><td>WLD</td><td>1.65%</td><td style="color:var(--green)">✅ 通过</td><td style="color:var(--dim)">最高，接近阈值</td></tr>
-      <tr><td>SOL</td><td>0.71%</td><td style="color:var(--green)">✅ 通过</td><td style="color:var(--dim)">RSI 67偏高</td></tr>
-      <tr><td>ETH</td><td>0.68%</td><td style="color:var(--green)">✅ 通过</td><td style="color:var(--dim)">RSI 71超买</td></tr>
-      <tr><td>BTC</td><td>0.47%</td><td style="color:var(--green)">✅ 通过</td><td style="color:var(--dim)">RSI 73超买</td></tr>
-      <tr><td colspan="4" style="color:var(--dim);font-size:11px;padding-top:8px">Acct2当前0信号原因：ATR全部通过，但RSI普遍>65，无超卖代币可做多</td></tr>
-    </table>
-    <div class="ok-box" style="margin-top:12px">
-      ⚡ SKHYNIX不触发原因：SKHYX是Hyperliquid SPOT现货代币(Wrapped SK hynix xStock)，无永续合约，不在Perp扫描池，bot永远看不到它
-    </div>
-  </div>
-</div>
-</div>
-
-<!-- ═══════════════════════════════════════════════════════ SECTION 9: CHANGELOG -->
-<div class="section">
-<div class="section-title">🔄 版本历史</div>
-<div class="grid2">
-  <div class="card">
-    <div style="color:var(--dim);font-size:11px;margin-bottom:10px">Acct1 趋势跟踪 — 上线至今完整记录</div>
-    <table>
-      <tr><th>版本</th><th>日期</th><th>改动</th><th>背景/教训</th></tr>
-      <tr>
-        <td><span class="ver">v4.6</span></td><td>2026-10-29</td>
-        <td style="color:var(--dim)">🐛 <strong>Bug修复: 幽灵仓位不写冷却</strong> — exchange止损触发后bot检测到"幽灵仓位"但未设冷却，同轮扫描立刻重入。现在写4h冷却 + 在check_entry_signals加冷却过滤</td>
-        <td style="color:var(--dim)">与Acct2同根因。HYPE LONG示例：若ghost清除后K线仍有信号，本次scan立刻重入</td>
-      </tr>
-      <tr>
-        <td><span class="ver">v4.5</span></td><td>2026-10-29</td>
-        <td style="color:var(--dim)">信号改为"两根K线同向总和≥2%"（不再要求每根单独≥2%）</td>
-        <td style="color:var(--dim)">原逻辑要求每根≥2%合计≥4%，入场太晚错失初段</td>
-      </tr>
-      <tr>
-        <td><span class="ver">v4.4</span></td><td>2026-10-26</td>
-        <td style="color:var(--dim)">追踪止损挂单：peak×0.97，每2h更新exchange stop order</td>
-        <td style="color:var(--dim)">STRK SHORT持仓3天+稳定跑赢，追踪机制成熟</td>
-      </tr>
-      <tr>
-        <td><span class="ver">v4.3</span></td><td>2026-10-24</td>
-        <td style="color:var(--dim)">① forming candle盲区修复（增加completed pair检查）② Bug5修复(triggerPx类型str→float) ③ 网络失败3次重试 ④ 分批止盈(2%平2/3 + 5%全平) ⑤ 最大持仓6→8</td>
-        <td style="color:var(--dim)">WLD急跌信号被错过；所有trigger止损单全部静默失效（Bug5）</td>
-      </tr>
-      <tr>
-        <td><span class="ver">v4.2</span></td><td>2026-10-23</td>
-        <td style="color:var(--dim)">① Exchange Trigger止损单替代轮询止损 ② 扫描周期1h→2h ③ 扫描范围扩至TOP50 ④ 黑名单(XPL/CRV/ENA/AR/ONDO)</td>
-        <td style="color:var(--dim)">轮询止损滑点严重（32笔超-5%多亏$435）；5个币历史胜率0%</td>
-      </tr>
-      <tr>
-        <td><span class="ver">v4.1</span></td><td>2026-09-22</td>
-        <td style="color:var(--dim)">① EMA20方向过滤（上涨只做多/下跌只做空） ② 防追高（前4根K线累计涨跌>12%不入场）</td>
-        <td style="color:var(--dim)">v4.0裸跑7天亏$219：趋势反转时逆势单频繁触发，无方向保护</td>
-      </tr>
-      <tr>
-        <td><span class="ver">v4.0</span></td><td>2026-09-15</td>
-        <td style="color:var(--dim)">【初版上线】连续2根4h K线同向≥2%入场。轮询止损-3%，最大持仓6个。1h扫描全市场</td>
-        <td style="color:var(--dim)">7天亏$219，主要问题：无趋势过滤、轮询止损滑点、没有方向判断</td>
-      </tr>
-    </table>
-    <div style="margin-top:10px;color:var(--dim);font-size:11px">
-      账户起点：2026-09-15上线，初始资金约$100-200（小额测试）<br>
-      当前：$896.55（含近期3仓SHORT浮盈+$1.90）
-    </div>
-  </div>
-  <div class="card">
-    <div style="color:var(--dim);font-size:11px;margin-bottom:10px">Acct2 均值回归 — 上线至今完整记录</div>
-    <table>
-      <tr><th>版本</th><th>日期</th><th>改动</th><th>背景/教训</th></tr>
-      <tr>
-        <td><span class="ver">v5.6b</span></td><td>2026-10-29</td>
-        <td style="color:var(--dim)">🐛 <strong>Bug修复: 幽灵仓位不写冷却</strong> — sync_positions()返回值被丢弃，exchange止损触发后冷却未写入，同轮scan立刻重入。现在ghost_removed列表写2h冷却</td>
-        <td style="color:var(--dim)">HYPE今日示例：19:01开空→19:50被止损→20:01幽灵清除→同分钟重开空。两次止损共亏-$53+</td>
-      </tr>
-      <tr>
-        <td><span class="ver">v5.6</span></td><td>2026-10-29</td>
-        <td style="color:var(--dim)">RSI做空阈值80→70（信号频率恢复），日志版本号修正v5.2→v5.6</td>
-        <td style="color:var(--dim)">RSI80做空条件太严，连续数天0信号</td>
-      </tr>
-      <tr>
-        <td><span class="ver">v5.5</span></td><td>2026-10-24</td>
-        <td style="color:var(--dim)">最大持仓5→8，引入追踪止损（盈利≥2%后止损移至peak×0.97）</td>
-        <td style="color:var(--dim)">资金利用率偏低；追踪机制向Acct1对齐</td>
-      </tr>
-      <tr>
-        <td><span class="ver">v5.4</span></td><td>2026-10-24</td>
-        <td style="color:var(--dim)">移除12h窗口限制（12h内开仓≤3个的限制）</td>
-        <td style="color:var(--dim)">此限制误拦截有效信号；改由trigger止损单做风控</td>
-      </tr>
-      <tr>
-        <td><span class="ver">v5.3</span></td><td>2026-10-24</td>
-        <td style="color:var(--dim)">时间止损24h→48h；Bug5修复(triggerPx str→float)；为3个存量仓位补挂止损单</td>
-        <td style="color:var(--dim)">kPEPE在24h被强平，再过24h价格继续朝有利方向走，错失盈利</td>
-      </tr>
-      <tr>
-        <td><span class="ver">v5.2</span></td><td>2026-10-23</td>
-        <td style="color:var(--dim)">① RSI做空阈值70→80（减少假信号） ② 分批止盈（50% BB中轨 + 50% RSI反转/48h时间止盈） ③ Exchange Trigger止损单(-3%)</td>
-        <td style="color:var(--dim)">全仓一次性止盈时机难把握；轮询止损滑点</td>
-      </tr>
-      <tr>
-        <td><span class="ver">v5.1</span></td><td>2026-10-05</td>
-        <td style="color:var(--dim)">① 保证金50U→100U ② 最大持仓6→5 ③ 12h内开仓≤3个限制 ④ 趋势暂停（12h内3仓全亏≥2%→封仓24h）</td>
-        <td style="color:var(--dim)">10-04五单集中做空(BTC/DOGE/ADA/XRP/VVV)全部浮亏，集中风险暴露</td>
-      </tr>
-      <tr>
-        <td><span class="ver">v5.0</span></td><td>2026-09-25</td>
-        <td style="color:var(--dim)">第一性原理重写。去掉EMA过滤，改用ATR&lt;2%过滤判断市场状态。20U→50U/笔</td>
-        <td style="color:var(--dim)">v4.0 EMA过滤与均值回归逻辑死锁：价格在BB上轨时EMA看涨会阻止做空，几乎0信号</td>
-      </tr>
-      <tr>
-        <td><span class="ver">v4.0</span></td><td>2026-09-20</td>
-        <td style="color:var(--dim)">引入EMA方向过滤（尝试防止趋势行情做空）。5天后废弃</td>
-        <td style="color:var(--dim)">发现EMA过滤与BB+RSI信号逻辑根本矛盾，已有信号时EMA必然同向，形成死锁</td>
-      </tr>
-      <tr>
-        <td><span class="ver">v3.2</span></td><td>2026-09-13</td>
-        <td style="color:var(--dim)">【初版上线】BB(20,2)+RSI(14) 纯均值回归。1h K线。20U/笔，5x杠杆。无趋势过滤</td>
-        <td style="color:var(--dim)">震荡市胜率70%+。09-17~18市场单边拉涨，做空单全部被碾压，2天亏$795。无趋势过滤是死穴</td>
-      </tr>
-    </table>
-    <div style="margin-top:10px;color:var(--dim);font-size:11px">
-      账户起点：2026-09-13上线，初始资金$300（Spot USDC）<br>
-      当前：$1,134.71 USDC Spot（空仓待机）
-    </div>
-  </div>
-</div>
-</div>
-
-</div><!-- /container -->
-
 <script>
-const chartDefaults = {
-  responsive: true, maintainAspectRatio: false,
-  plugins: { legend: { display: false }, tooltip: {
-    backgroundColor: '#161b22', borderColor: '#30363d', borderWidth: 1,
-    titleColor: '#8b949e', bodyColor: '#e6edf3',
-    callbacks: { label: ctx => ' $' + ctx.parsed.y.toFixed(0) }
-  } },
-  scales: {
-    x: { ticks: { color: '#8b949e', font: { size: 9 }, maxTicksLimit: 8 }, grid: { color: 'rgba(48,54,61,.5)' } },
-    y: { ticks: { color: '#8b949e', font: { size: 10 }, callback: v => '$'+v }, grid: { color: 'rgba(48,54,61,.5)' } }
+let sortKey = null, sortDir = -1;  // 默认降序（成交额大的在前）
+
+function filter(mkt) {
+  const rows = Array.from(document.querySelectorAll('#tbl tbody tr'));
+  rows.forEach(r => {
+    let show = true;
+    if (mkt === 'hl') show = r.querySelector('.tag.hl') !== null;
+    if (mkt === 'stock') show = r.querySelector('.tag.stock') !== null;
+    if (mkt === 'binance') show = r.querySelector('.tag.binance') !== null;
+    r.style.display = show ? '' : 'none';
+  });
+}
+
+function sortBy(key) {
+  if (key === '') return;
+  if (sortKey === key) {
+    sortDir = -sortDir;
+  } else {
+    sortKey = key;
+    sortDir = -1;
   }
-};
+  const tbody = document.querySelector('#tbl tbody');
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  rows.sort((a, b) => {
+    let av = a.dataset[key], bv = b.dataset[key];
+    if (key === 'name') {
+      av = a.cells[0].textContent.trim();
+      bv = b.cells[0].textContent.trim();
+      return av.localeCompare(bv) * sortDir;
+    }
+    av = parseFloat(av); bv = parseFloat(bv);
+    if (isNaN(av)) return 1;
+    if (isNaN(bv)) return -1;
+    return (av - bv) * sortDir;
+  });
+  rows.forEach(r => tbody.appendChild(r));
+  // 更新表头箭头
+  document.querySelectorAll('th.sortable .arrow, th[data-key] .arrow').forEach(s => s.textContent = '');
+  const target = Array.from(document.querySelectorAll('th[data-key]')).find(t => t.dataset.key === key);
+  if (target) target.querySelector('.arrow').textContent = sortDir > 0 ? ' ▲' : ' ▼';
+}
 
-// Acct1
-new Chart(document.getElementById('chart1'), {
-  type: 'line',
-  data: {
-    labels: ["Start", "10/19 16:07", "10/20 08:00", "10/20 08:00", "10/21 01:00", "10/21 01:00", "10/21 03:00", "10/21 05:00", "10/21 20:00", "10/21 22:49", "10/21 22:49", "10/21 22:50", "10/21 22:50", "10/22 01:40", "10/22 01:40", "10/22 10:05", "10/22 10:05", "10/22 10:05", "10/22 10:05", "10/22 10:05", "10/22 10:05", "10/23 22:00", "10/26 09:30", "10/26 15:11", "10/26 15:11", "10/26 15:11", "10/26 15:11", "10/28 04:00", "10/28 18:00", "10/29 01:59"],
-    datasets: [{ data: [378.71999999999997, 404.2, 564.1, 542.2, 555.4, 564.6, 599.8, 586.6, 580.1, 674.8, 674.7, 665.9, 657.5, 701.1, 702.4, 775.4, 775.5, 776.7, 783.8, 796.8, 813.5, 801.8, 804.3, 805.4, 805.2, 805.0, 804.7, 804.5, 881.8, 852.0],
-      borderColor: '#3fb950', backgroundColor: 'rgba(63,185,80,.08)',
-      borderWidth: 2, pointRadius: 2, pointHoverRadius: 4, fill: true, tension: 0.3 }]
-  },
-  options: chartDefaults
+// 给所有带 data-key 的表头绑定点击
+document.querySelectorAll('th[data-key]').forEach(th => {
+  th.style.cursor = 'pointer';
+  th.addEventListener('click', () => sortBy(th.dataset.key));
 });
 
-// Acct2
-new Chart(document.getElementById('chart2'), {
-  type: 'line',
-  data: {
-    labels: ["Start", "10/21 00:21", "10/22 02:01", "10/22 10:07", "10/22 10:07", "10/24 04:01", "10/24 12:01", "10/24 15:19", "10/24 15:19", "10/24 15:19", "10/24 15:19", "10/24 15:19", "10/24 15:19", "10/24 15:19", "10/24 15:19", "10/24 23:01", "10/24 23:01", "10/25 04:01", "10/25 08:01", "10/25 08:01", "10/25 09:01", "10/28 03:38", "10/28 23:01"],
-    datasets: [{ data: [1138.21, 1095.5, 1110.7, 1108.9, 1105.7, 1158.9, 1137.8, 1121.3, 1118.5, 1057.0, 1018.8, 1018.0, 1016.2, 1014.1, 1004.0, 1012.3, 1026.8, 1049.8, 1059.1, 1070.4, 1075.8, 1060.2, 1126.3],
-      borderColor: '#58a6ff', backgroundColor: 'rgba(88,166,255,.08)',
-      borderWidth: 2, pointRadius: 2, pointHoverRadius: 4, fill: true, tension: 0.3 }]
-  },
-  options: {...chartDefaults, scales: {
-    x: chartDefaults.scales.x,
-    y: { ...chartDefaults.scales.y, min: Math.min(...[1138.21, 1095.5, 1110.7, 1108.9, 1105.7, 1158.9, 1137.8, 1121.3, 1118.5, 1057.0, 1018.8, 1018.0, 1016.2, 1014.1, 1004.0, 1012.3, 1026.8, 1049.8, 1059.1, 1070.4, 1075.8, 1060.2, 1126.3]) * 0.98 }
-  } }
-});
+// 初始：按 24h交易额降序
+sortBy('vol');
 </script>
 </body>
 </html>
